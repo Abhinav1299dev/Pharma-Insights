@@ -8,16 +8,7 @@ def build_local_tables():
     engine = get_db_engine()
     metadata = MetaData()
 
-    # Drop old tables first to avoid stale schema mismatches.
-    drop_sql = """
-        DROP TABLE IF EXISTS approvals, drug_indications, trial_indications,
-        drug_trials, trials, indications, companies, safety_events,
-        clinical_trials, drugs CASCADE;
-    """
-    with engine.begin() as conn:
-        conn.execute(drop_sql)
-
-    # Drop any stale legacy tables before creating the updated schema.
+    # Drop any legacy tables first so FK types are rebuilt consistently.
     drop_tables = [
         'approvals', 'drug_indications', 'trial_indications', 'drug_trials',
         'trials', 'indications', 'companies', 'safety_events',
@@ -26,6 +17,11 @@ def build_local_tables():
     with engine.begin() as conn:
         for table in drop_tables:
             conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table} CASCADE")
+
+    # Some older runs may have left behind a `drugs` table with a different PK type.
+    # Re-creating it from scratch avoids incompatible foreign-key definitions.
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE IF EXISTS public.drugs CASCADE")
 
     # Core Drug Registry
     Table('drugs', metadata,
