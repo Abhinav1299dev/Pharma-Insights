@@ -40,7 +40,7 @@ def get_pipeline_overview():
             d.moa_class,
             d.modality,
             -- Derive highest phase from trials (human-readable format)
-            (SELECT TOP 1
+            (SELECT
                 CASE tp.phase
                     WHEN 'phase4' THEN 'Phase 4'
                     WHEN 'phase3' THEN 'Phase 3'
@@ -60,23 +60,26 @@ def get_pipeline_overview():
                  WHEN 'phase1_phase2' THEN 3 WHEN 'phase1' THEN 2
                  WHEN 'early_phase1' THEN 1 ELSE 0
              END DESC
+             LIMIT 1
             ) AS highest_phase,
             -- Top sponsor from trials (most frequent lead_sponsor)
-            (SELECT TOP 1 t2.lead_sponsor_name
+            (SELECT t2.lead_sponsor_name
              FROM drug_trials dt2
              JOIN trials t2 ON dt2.trial_id = t2.trial_id
              WHERE dt2.drug_id = d.drug_id
              GROUP BY t2.lead_sponsor_name
              ORDER BY COUNT(*) DESC
+             LIMIT 1
             ) AS top_sponsor,
             -- Dominant sponsor type from trials
-            (SELECT TOP 1 c2.company_type
+            (SELECT c2.company_type
              FROM drug_trials dt3
              JOIN trials t3 ON dt3.trial_id = t3.trial_id
              LEFT JOIN companies c2 ON t3.lead_sponsor_name = c2.name
              WHERE dt3.drug_id = d.drug_id AND c2.company_type IS NOT NULL
              GROUP BY c2.company_type
              ORDER BY COUNT(*) DESC
+             LIMIT 1
             ) AS company_type,
             -- Indications via subquery to avoid STRING_AGG DISTINCT issues
             (SELECT STRING_AGG(i2.name, ', ')
@@ -118,7 +121,7 @@ def get_drugs_by_phase():
         FROM (
             SELECT d.drug_id,
                 COALESCE(
-                    (SELECT TOP 1
+                    (SELECT
                         CASE tp.phase
                             WHEN 'phase4' THEN 'Phase 4'
                             WHEN 'phase3' THEN 'Phase 3'
@@ -138,6 +141,7 @@ def get_drugs_by_phase():
                          WHEN 'phase1_phase2' THEN 3 WHEN 'phase1' THEN 2
                          WHEN 'early_phase1' THEN 1 ELSE 0
                      END DESC
+                     LIMIT 1
                     ), 'Unknown'
                 ) AS phase
             FROM drugs d
@@ -205,8 +209,9 @@ def get_heatmap_data(phase_filter=None):
     """MoA x Indication heatmap data with trial counts."""
     phase_clause = ""
     if phase_filter:
-        placeholders = ", ".join(["?" for _ in phase_filter])
-        phase_clause = f"AND t.phase IN ({placeholders})"
+        # Build an explicit list for PostgreSQL
+        phase_list = ", ".join([f"'{p}'" for p in phase_filter])
+        phase_clause = f"AND t.phase IN ({phase_list})"
 
     query = f"""
         SELECT
@@ -215,7 +220,7 @@ def get_heatmap_data(phase_filter=None):
             COUNT(DISTINCT t.trial_id) AS trial_count,
             COUNT(DISTINCT d.drug_id) AS drug_count,
             COUNT(DISTINCT CASE WHEN t.overall_status IN ('recruiting', 'active_not_recruiting') THEN t.trial_id END) AS active_trial_count,
-            COUNT(DISTINCT CASE WHEN t.start_date >= DATEADD(year, -2, GETDATE()) THEN t.trial_id END) AS recent_trial_starts
+            COUNT(DISTINCT CASE WHEN t.start_date >= (now() - INTERVAL '2 years')::date THEN t.trial_id END) AS recent_trial_starts
         FROM drugs d
         JOIN drug_trials dt ON d.drug_id = dt.drug_id
         JOIN trials t ON dt.trial_id = t.trial_id
@@ -225,8 +230,6 @@ def get_heatmap_data(phase_filter=None):
         {phase_clause}
         GROUP BY d.moa_class, i.name
     """
-    if phase_filter:
-        return run_query(query, params=tuple(phase_filter))
     return run_query(query)
 
 
@@ -235,15 +238,15 @@ def get_trial_starts_trend():
     return run_query("""
         SELECT
             d.moa_class,
-            YEAR(t.start_date) AS start_year,
+            EXTRACT(YEAR FROM t.start_date)::int AS start_year,
             COUNT(DISTINCT t.trial_id) AS trial_starts
         FROM drugs d
         JOIN drug_trials dt ON d.drug_id = dt.drug_id
         JOIN trials t ON dt.trial_id = t.trial_id
         WHERE t.start_date IS NOT NULL
-        AND YEAR(t.start_date) >= 2010
+        AND EXTRACT(YEAR FROM t.start_date) >= 2010
         AND t.study_type = 'INTERVENTIONAL'
-        GROUP BY d.moa_class, YEAR(t.start_date)
+        GROUP BY d.moa_class, EXTRACT(YEAR FROM t.start_date)
         ORDER BY start_year
     """)
 
@@ -254,10 +257,10 @@ def get_hot_cold_zones():
         SELECT
             d.moa_class,
             i.name AS indication,
-            COUNT(DISTINCT CASE WHEN t.start_date >= DATEADD(year, -2, GETDATE()) THEN t.trial_id END) AS recent_2y,
-            COUNT(DISTINCT CASE WHEN t.start_date BETWEEN DATEADD(year, -4, GETDATE()) AND DATEADD(year, -2, GETDATE()) THEN t.trial_id END) AS prior_2y,
-            CAST(COUNT(DISTINCT CASE WHEN t.start_date >= DATEADD(year, -2, GETDATE()) THEN t.trial_id END) AS FLOAT) /
-            NULLIF(COUNT(DISTINCT CASE WHEN t.start_date BETWEEN DATEADD(year, -4, GETDATE()) AND DATEADD(year, -2, GETDATE()) THEN t.trial_id END), 0) AS growth_ratio
+            COUNT(DISTINCT CASE WHEN t.start_date >= (now() - INTERVAL '2 years')::date THEN t.trial_id END) AS recent_2y,
+            COUNT(DISTINCT CASE WHEN t.start_date BETWEEN (now() - INTERVAL '4 years')::date AND (now() - INTERVAL '2 years')::date THEN t.trial_id END) AS prior_2y,
+            CAST(COUNT(DISTINCT CASE WHEN t.start_date >= (now() - INTERVAL '2 years')::date THEN t.trial_id END) AS FLOAT) /
+            NULLIF(COUNT(DISTINCT CASE WHEN t.start_date BETWEEN (now() - INTERVAL '4 years')::date AND (now() - INTERVAL '2 years')::date THEN t.trial_id END), 0) AS growth_ratio
         FROM drugs d
         JOIN drug_trials dt ON d.drug_id = dt.drug_id
         JOIN trials t ON dt.trial_id = t.trial_id
@@ -265,7 +268,7 @@ def get_hot_cold_zones():
         JOIN indications i ON ti.indication_id = i.indication_id
         WHERE t.study_type = 'INTERVENTIONAL'
         GROUP BY d.moa_class, i.name
-        HAVING COUNT(DISTINCT CASE WHEN t.start_date >= DATEADD(year, -2, GETDATE()) THEN t.trial_id END) >= 3
+        HAVING COUNT(DISTINCT CASE WHEN t.start_date >= (now() - INTERVAL '2 years')::date THEN t.trial_id END) >= 3
         ORDER BY growth_ratio DESC
     """)
 
@@ -324,14 +327,14 @@ def get_trial_starts_over_time():
     """Trial starts over time stacked by phase."""
     return run_query("""
         SELECT
-            YEAR(t.start_date) AS start_year,
+            EXTRACT(YEAR FROM t.start_date)::int AS start_year,
             COALESCE(t.phase, 'N/A') AS phase,
             COUNT(*) AS trial_count
         FROM trials t
         WHERE t.start_date IS NOT NULL
-        AND YEAR(t.start_date) BETWEEN 2000 AND 2026
+        AND EXTRACT(YEAR FROM t.start_date) BETWEEN 2000 AND 2026
         AND t.study_type = 'INTERVENTIONAL'
-        GROUP BY YEAR(t.start_date), t.phase
+        GROUP BY EXTRACT(YEAR FROM t.start_date), t.phase
         ORDER BY start_year, t.phase
     """)
 
@@ -339,7 +342,7 @@ def get_trial_starts_over_time():
 def get_top_sponsors(limit=20):
     """Top sponsors by trial count."""
     return run_query(f"""
-        SELECT TOP {limit}
+        SELECT
             t.lead_sponsor_name,
             c.company_type,
             COUNT(*) AS trial_count,
@@ -348,6 +351,7 @@ def get_top_sponsors(limit=20):
         LEFT JOIN companies c ON t.lead_sponsor_name = c.name
         GROUP BY t.lead_sponsor_name, c.company_type
         ORDER BY trial_count DESC
+        LIMIT {limit}
     """)
 
 
@@ -418,7 +422,7 @@ def get_stale_trials():
             t.enrollment,
             t.last_update_date,
             t.completion_date,
-            DATEDIFF(day, t.last_update_date, GETDATE()) AS days_since_update,
+            (now()::date - t.last_update_date::date) AS days_since_update,
             (SELECT STRING_AGG(ind.name, ', ')
              FROM (SELECT DISTINCT i.name
                    FROM trial_indications ti
@@ -450,8 +454,8 @@ def get_drug_detail(drug_id):
         SELECT d.*, c.name AS originator_company
         FROM drugs d
         LEFT JOIN companies c ON d.originator_company_id = c.company_id
-        WHERE d.drug_id = ?
-    """, params=(drug_id,))
+        WHERE d.drug_id = :drug_id
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_indications(drug_id):
@@ -460,9 +464,9 @@ def get_drug_indications(drug_id):
         SELECT i.name, di.status, di.phase
         FROM drug_indications di
         JOIN indications i ON di.indication_id = i.indication_id
-        WHERE di.drug_id = ?
+        WHERE di.drug_id = :drug_id
         ORDER BY di.phase DESC
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_trials(drug_id):
@@ -479,18 +483,18 @@ def get_drug_trials(drug_id):
                ) AS indications
         FROM drug_trials dt
         JOIN trials t ON dt.trial_id = t.trial_id
-        WHERE dt.drug_id = ?
+        WHERE dt.drug_id = :drug_id
         ORDER BY t.start_date DESC
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_approvals(drug_id):
     """FDA approval records for a specific drug."""
     return run_query("""
         SELECT * FROM approvals
-        WHERE drug_id = ?
+        WHERE drug_id = :drug_id
         ORDER BY approval_date
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_competitive_position(drug_id):
@@ -503,10 +507,11 @@ def get_competitive_position(drug_id):
         JOIN drugs d2 ON d.moa_class = d2.moa_class AND d.drug_id != d2.drug_id
         LEFT JOIN drug_trials dt2 ON d2.drug_id = dt2.drug_id
         LEFT JOIN trials t2 ON dt2.trial_id = t2.trial_id
-        WHERE d.drug_id = ?
+        WHERE d.drug_id = :drug_id
         GROUP BY d2.drug_id, d2.inn, d2.highest_phase
         ORDER BY active_trials DESC
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
+    
 
 
 # =============================================
@@ -590,13 +595,13 @@ def get_market_kpis():
     return run_query("""
         SELECT
             (SELECT SUM(total_spending) FROM spending_us WHERE year = 2023) AS us_total_2023,
-            (SELECT TOP 1 items FROM prescriptions_uk p
+            (SELECT items FROM prescriptions_uk p
              JOIN drugs d ON p.drug_id = d.drug_id
              WHERE p.date = (SELECT MAX(date) FROM prescriptions_uk)
-             ORDER BY p.items DESC) AS uk_top_items,
-            (SELECT TOP 1 actual_cost FROM prescriptions_uk p
+             ORDER BY p.items DESC LIMIT 1) AS uk_top_items,
+            (SELECT actual_cost FROM prescriptions_uk p
              WHERE p.date = (SELECT MAX(date) FROM prescriptions_uk)
-             ORDER BY p.actual_cost DESC) AS uk_top_cost,
+             ORDER BY p.actual_cost DESC LIMIT 1) AS uk_top_cost,
             (SELECT COUNT(DISTINCT drug_id) FROM prescriptions_uk) AS uk_drug_count,
             (SELECT COUNT(DISTINCT drug_id) FROM spending_us) AS us_drug_count
     """)
@@ -662,11 +667,11 @@ def get_safety_kpis():
     return run_query("""
         SELECT
             (SELECT COUNT(DISTINCT drug_id) FROM adverse_events) AS drugs_with_faers,
-            (SELECT TOP 1 d.inn FROM adverse_events ae
+            (SELECT d.inn FROM adverse_events ae
              JOIN drugs d ON ae.drug_id = d.drug_id
-             GROUP BY d.inn ORDER BY SUM(ae.total_count) DESC) AS top_drug_by_reports,
-            (SELECT TOP 1 SUM(ae.total_count) FROM adverse_events ae
-             GROUP BY ae.drug_id ORDER BY SUM(ae.total_count) DESC) AS top_drug_total
+             GROUP BY d.inn ORDER BY SUM(ae.total_count) DESC LIMIT 1) AS top_drug_by_reports,
+            (SELECT SUM(ae.total_count) FROM adverse_events ae
+             GROUP BY ae.drug_id ORDER BY SUM(ae.total_count) DESC LIMIT 1) AS top_drug_total
     """)
 
 
@@ -675,18 +680,18 @@ def get_drug_ae_data(drug_id):
     return run_query("""
         SELECT event_term, total_count, serious_count, non_serious_count,
                CAST(serious_count AS FLOAT) / NULLIF(total_count, 0) AS serious_ratio
-        FROM adverse_events WHERE drug_id = ?
+        FROM adverse_events WHERE drug_id = :drug_id
         ORDER BY total_count DESC
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_ae_trend(drug_id):
     """AE trend for a single drug (Drug Deep Dive)."""
     return run_query("""
         SELECT quarter_date, total_reports, serious_reports
-        FROM adverse_event_trends WHERE drug_id = ?
+        FROM adverse_event_trends WHERE drug_id = :drug_id
         ORDER BY quarter_date
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 # =============================================
@@ -703,7 +708,7 @@ def get_loe_calendar():
                l.patent_count, l.has_substance_patent, l.has_use_patent, l.has_product_patent,
                l.exclusivity_codes,
                CASE
-                   WHEN l.effective_loe_date < GETDATE() THEN 'Past LOE'
+                   WHEN l.effective_loe_date < now() THEN 'Past LOE'
                    WHEN l.years_until_loe <= 2 THEN 'Imminent (<2y)'
                    WHEN l.years_until_loe <= 5 THEN 'Medium (2-5y)'
                    ELSE 'Protected (>5y)'
@@ -764,20 +769,20 @@ def get_loe_kpis():
     return run_query("""
         SELECT
             (SELECT COUNT(DISTINCT drug_id) FROM loe_summary) AS drugs_with_loe,
-            (SELECT COUNT(DISTINCT drug_id) FROM loe_summary WHERE effective_loe_date > GETDATE()) AS future_loe,
-            (SELECT COUNT(DISTINCT drug_id) FROM loe_summary WHERE effective_loe_date < GETDATE()) AS past_loe,
-            (SELECT TOP 1 d.inn FROM loe_summary l JOIN drugs d ON l.drug_id = d.drug_id
-             WHERE l.effective_loe_date > GETDATE() ORDER BY l.effective_loe_date ASC) AS next_loe_drug,
-            (SELECT TOP 1 l.years_until_loe FROM loe_summary l
-             WHERE l.effective_loe_date > GETDATE() ORDER BY l.effective_loe_date ASC) AS next_loe_years
+            (SELECT COUNT(DISTINCT drug_id) FROM loe_summary WHERE effective_loe_date > now()) AS future_loe,
+            (SELECT COUNT(DISTINCT drug_id) FROM loe_summary WHERE effective_loe_date < now()) AS past_loe,
+            (SELECT d.inn FROM loe_summary l JOIN drugs d ON l.drug_id = d.drug_id
+             WHERE l.effective_loe_date > now() ORDER BY l.effective_loe_date ASC LIMIT 1) AS next_loe_drug,
+            (SELECT l.years_until_loe FROM loe_summary l
+             WHERE l.effective_loe_date > now() ORDER BY l.effective_loe_date ASC LIMIT 1) AS next_loe_years
     """)
 
 
 def get_drug_loe_summary(drug_id):
     """LOE summary for a single drug (Drug Deep Dive)."""
     return run_query("""
-        SELECT * FROM loe_summary WHERE drug_id = ?
-    """, params=(drug_id,))
+        SELECT * FROM loe_summary WHERE drug_id = :drug_id
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_patents(drug_id):
@@ -785,10 +790,10 @@ def get_drug_patents(drug_id):
     return run_query("""
         SELECT patent_no, patent_expire_date, drug_substance_flag, drug_product_flag,
                patent_use_code, delist_flag
-        FROM ob_patents WHERE drug_id = ?
+        FROM ob_patents WHERE drug_id = :drug_id
         AND (delist_flag IS NULL OR delist_flag != 'Y')
         ORDER BY patent_expire_date DESC
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_uk_trend(drug_id):
@@ -796,9 +801,9 @@ def get_drug_uk_trend(drug_id):
     return run_query("""
         SELECT date, items, quantity, actual_cost,
                actual_cost / NULLIF(quantity, 0) AS cost_per_unit_gbp
-        FROM prescriptions_uk WHERE drug_id = ?
+        FROM prescriptions_uk WHERE drug_id = :drug_id
         ORDER BY date
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})
 
 
 def get_drug_us_spending(drug_id):
@@ -806,6 +811,6 @@ def get_drug_us_spending(drug_id):
     return run_query("""
         SELECT brand_name, year, total_spending, total_claims,
                total_beneficiaries, avg_cost_per_unit
-        FROM spending_us WHERE drug_id = ?
+        FROM spending_us WHERE drug_id = :drug_id
         ORDER BY year
-    """, params=(drug_id,))
+    """, params={"drug_id": drug_id})

@@ -72,6 +72,10 @@ with st.spinner("Loading pipeline data..."):
     phase_df = get_drugs_by_phase()
     filter_opts = get_filter_options()
 
+if pipeline_df.empty:
+    st.warning("No pipeline data returned from the database. Run `deploy_schema.py` and the ingestion scripts, then refresh.")
+    st.stop()
+
 if not kpis.empty:
     row = kpis.iloc[0]
     col1, col2, col3, col4, col5 = st.columns(5)
