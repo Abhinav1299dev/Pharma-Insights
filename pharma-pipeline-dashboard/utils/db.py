@@ -18,6 +18,16 @@ from sqlalchemy import text
 import traceback
 
 # Prefer the project's central DB config (Postgres local engine)
+import os
+import sys
+
+# Ensure the project root is on sys.path so top-level modules (e.g. `db_config.py`)
+# can be imported when Streamlit sets the working directory to the `pharma-pipeline-dashboard`
+# folder (Streamlit adds the app dir to `sys.path`, which hides the repository root).
+proj_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+if proj_root not in sys.path:
+    sys.path.insert(0, proj_root)
+
 try:
     from db_config import get_db_engine
 except Exception:
