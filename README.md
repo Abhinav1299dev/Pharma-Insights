@@ -70,11 +70,29 @@ The platform processes healthcare data through a modular, high-responsiveness pi
 ### Local Execution Flow
 
 #### 1. Database Initialization
-Ensure your local PostgreSQL service is running and that the target database exists:
+Ensure your local PostgreSQL service is running and that the target database exists.
+
+If you prefer Docker, start a local Postgres container instead:
+
+```bash
+docker run -d --name pharma_insights_postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=pharma_insights_db -p 5432:5432 postgres:15
+```
+
+Then create the database manually if needed:
 
 ```bash
 sudo systemctl start postgresql
 sudo -u postgres psql -c "CREATE DATABASE pharma_insights_db;"
+```
+
+Export local Postgres credentials before running the schema deployment:
+
+```bash
+export DB_USER=postgres
+export DB_PASSWORD=postgres
+export DB_HOST=localhost
+export DB_PORT=5432
+export DB_NAME=pharma_insights_db
 ```
 
 #### 2. Environment Activation & Schema Deployment

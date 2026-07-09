@@ -28,6 +28,18 @@ def parse_fda_date(date_str):
         return None
 
 
+def get_drug_identifier_column(cursor):
+    cursor.execute("""
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_name = 'drugs' AND column_name IN ('inn', 'drug_name')
+        ORDER BY CASE column_name WHEN 'inn' THEN 1 ELSE 2 END
+        LIMIT 1
+    """)
+    row = cursor.fetchone()
+    return row[0] if row else 'drug_name'
+
+
 def fetch_fda_approvals(drug_inn):
     """Fetch FDA approval data for a drug by INN."""
     # Clean the name for search
@@ -64,8 +76,8 @@ def main():
     cursor = conn.cursor()
     print("Connected!")
 
-    # Get all drugs
-    cursor.execute("SELECT drug_id, inn FROM drugs WHERE inn IS NOT NULL")
+    drug_col = get_drug_identifier_column(cursor)
+    cursor.execute(f"SELECT drug_id, {drug_col} AS inn FROM drugs WHERE {drug_col} IS NOT NULL")
     drugs = cursor.fetchall()
     print(f"Drugs to check: {len(drugs)}")
 

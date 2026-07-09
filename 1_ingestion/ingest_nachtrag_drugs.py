@@ -77,6 +77,18 @@ def parse_fda_date(date_str):
         return None
 
 
+def get_drug_identifier_column(cursor):
+    cursor.execute("""
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_name = 'drugs' AND column_name IN ('inn', 'drug_name')
+        ORDER BY CASE column_name WHEN 'inn' THEN 1 ELSE 2 END
+        LIMIT 1
+    """)
+    row = cursor.fetchone()
+    return row[0] if row else 'drug_name'
+
+
 def fetch_fda_approvals(drug_inn):
     search_name = drug_inn.replace(" ", "+")
     url = f'{OPENFDA_BASE}?search=openfda.generic_name:"{search_name}"&limit=10'
@@ -100,6 +112,8 @@ def main():
     conn = engine.raw_connection()
     cursor = conn.cursor()
     print("Connected to local PostgreSQL!")
+
+    drug_col = get_drug_identifier_column(cursor)
 
     # Pre-check
     cursor.execute("SELECT COUNT(*) FROM drugs")
@@ -126,7 +140,7 @@ def main():
         print(f"\n  {inn}...", end=" ")
 
         # Check if exists
-        cursor.execute("SELECT drug_id FROM drugs WHERE inn = %s", (inn,))
+        cursor.execute(f"SELECT drug_id FROM drugs WHERE {drug_col} = %s", (inn,))
         existing = cursor.fetchone()
         if existing:
             print("EXISTS (skipping)")

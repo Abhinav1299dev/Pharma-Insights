@@ -8,10 +8,31 @@ def build_local_tables():
     engine = get_db_engine()
     metadata = MetaData()
 
+    # Drop old tables first to avoid stale schema mismatches.
+    drop_sql = """
+        DROP TABLE IF EXISTS approvals, drug_indications, trial_indications,
+        drug_trials, trials, indications, companies, safety_events,
+        clinical_trials, drugs CASCADE;
+    """
+    with engine.begin() as conn:
+        conn.execute(drop_sql)
+
+    # Drop any stale legacy tables before creating the updated schema.
+    drop_tables = [
+        'approvals', 'drug_indications', 'trial_indications', 'drug_trials',
+        'trials', 'indications', 'companies', 'safety_events',
+        'clinical_trials', 'drugs'
+    ]
+    with engine.begin() as conn:
+        for table in drop_tables:
+            conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table} CASCADE")
+
     # Core Drug Registry
     Table('drugs', metadata,
         Column('drug_id', Integer, primary_key=True, autoincrement=True),
         Column('inn', String(255), nullable=False, unique=True),
+        Column('drug_name', String(255), nullable=False),
+        Column('originator_company_id', Integer, ForeignKey('companies.company_id')),
         Column('chembl_id', String(100)),
         Column('atc_code', String(50)),
         Column('modality', String(100)),
@@ -42,7 +63,7 @@ def build_local_tables():
         Column('sponsor_company_id', Integer, ForeignKey('companies.company_id')),
         Column('start_date', Date),
         Column('completion_date', Date),
-        Column('enrollment_count', Integer),
+        Column('enrollment', Integer),
         Column('why_stopped', Text),
         Column('created_at', DateTime, server_default=func.now()),
         Column('updated_at', DateTime, onupdate=func.now())

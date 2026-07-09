@@ -22,16 +22,16 @@ def seed_clinical_pipeline_data():
     parsed_trials = []
     for i in range(records):
         cond = np.random.choice(drug_conditions)
-        phase = np.random.choice(["Phase 1", "Phase 2", "Phase 3", "Phase 4"])
+        phase = np.random.choice(["phase1", "phase2", "phase3", "phase4"])
         title = f"Evaluating Efficacy and Safety Profile for Treatment of {cond} ({phase})"
         
         enrollment = int(np.random.choice([20, 50, 150, 300, 1200]))
-        status = np.random.choice(status_options)
+        status = np.random.choice(status_options).lower()
         sponsor = np.random.choice(sponsor_types)
         
         # Build logical relational timestamp dates
         start = datetime(2022, 1, 1) + timedelta(days=int(np.random.randint(1, 1000)))
-        comp = start + timedelta(days=int(np.random.randint(90, 730))) if status == "COMPLETED" else None
+        comp = start + timedelta(days=int(np.random.randint(90, 730))) if status == "completed" else None
         
         parsed_trials.append({
             "nct_id": nct_ids[i],
@@ -40,10 +40,22 @@ def seed_clinical_pipeline_data():
             "enrollment_count": enrollment,
             "sponsor_type": sponsor,
             "start_date": start.date(),
-            "completion_date": comp.date() if comp else None
+            "completion_date": comp.date() if comp else None,
+            "condition": cond
         })
         
     df = pd.DataFrame(parsed_trials)
+    df["enrollment"] = df["enrollment_count"]
+    df["trial_id"] = df["nct_id"]
+    df["overall_status"] = df["status"]
+    df["study_type"] = "INTERVENTIONAL"
+    df["has_results"] = df["status"] == "completed"
+    df["is_stale"] = False
+    df["raw_conditions"] = df["condition"]
+    df["raw_interventions"] = None
+    df["lead_sponsor_name"] = df["sponsor_type"]
+    df["sponsor_company_id"] = None
+    df["why_stopped"] = None
     
     # 1. Process and cache through high performance columnar storage layer (.parquet)
     base_dir = Path(__file__).resolve().parent.parent
@@ -56,7 +68,14 @@ def seed_clinical_pipeline_data():
     # 2. Push structural database transaction straight to PostgreSQL
     engine = get_db_engine()
     df.to_sql("clinical_trials", engine, if_exists="append", index=False)
-    print("✅ Successfully ingested data vectors into local Postgres table: clinical_trials")
+    trial_columns = [
+        "trial_id", "nct_id", "title", "overall_status", "phase", "study_type",
+        "status", "has_results", "is_stale", "raw_conditions", "raw_interventions",
+        "lead_sponsor_name", "sponsor_company_id", "start_date", "completion_date",
+        "enrollment", "why_stopped"
+    ]
+    df[trial_columns].to_sql("trials", engine, if_exists="append", index=False)
+    print("✅ Successfully ingested data vectors into local Postgres tables: clinical_trials and trials")
 
 if __name__ == "__main__":
     seed_clinical_pipeline_data()

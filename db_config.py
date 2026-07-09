@@ -1,13 +1,17 @@
 import os
-import sqlalchemy
 from sqlalchemy import create_engine
 
 # --- PHARMA INSIGHTS: NATIVE ARCH LINUX POSTGRESQL LINK ---
-DB_USER = "postgres"
-DB_PASSWORD = "your_master_postgres_password"  # ⚠️ Use your actual system Postgres password
-DB_HOST = "localhost"
-DB_PORT = "5432"
-DB_NAME = "pharma_insights_db"
+DB_USER = os.environ.get("DB_USER", "postgres")
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "postgres")
+DB_HOST = os.environ.get("DB_HOST", "localhost")
+DB_PORT = os.environ.get("DB_PORT", "5432")
+DB_NAME = os.environ.get("DB_NAME", "pharma_insights_db")
+
+# NOTE: For local development, you can use environment variables to override these values.
+# Example:
+#   export DB_PASSWORD=postgres
+#   export DB_NAME=pharma_insights_db
 
 def get_db_engine():
     """Generates an optimized processing engine string linking directly to local storage."""

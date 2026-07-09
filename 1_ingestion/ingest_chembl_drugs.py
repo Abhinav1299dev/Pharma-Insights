@@ -111,6 +111,18 @@ MODALITY_MAP = {
 }
 
 
+def get_drug_identifier_column(cursor):
+    cursor.execute("""
+        SELECT column_name
+        FROM information_schema.columns
+        WHERE table_name = 'drugs' AND column_name IN ('inn', 'drug_name')
+        ORDER BY CASE column_name WHEN 'inn' THEN 1 ELSE 2 END
+        LIMIT 1
+    """)
+    row = cursor.fetchone()
+    return row[0] if row else 'drug_name'
+
+
 def fetch_chembl_molecule(drug_name):
     """Fetch molecule data from ChEMBL."""
     url = f"{CHEMBL_BASE}/molecule/search?q={drug_name}&format=json"
@@ -124,11 +136,16 @@ def fetch_chembl_molecule(drug_name):
 
         # Try to find exact match on pref_name
         for mol in molecules:
+            if not isinstance(mol, dict):
+                continue
             if mol.get("pref_name", "").lower() == drug_name.lower():
                 return mol
 
-        # Fallback: first result
-        return molecules[0]
+        # Fallback: first valid result
+        for mol in molecules:
+            if isinstance(mol, dict):
+                return mol
+        return None
     except Exception as e:
         print(f"  ERROR fetching {drug_name}: {e}")
         return None
@@ -147,6 +164,8 @@ def main():
     cursor = conn.cursor()
     print("Connected!")
 
+    drug_col = get_drug_identifier_column(cursor)
+
     # Load drugs from ChEMBL
     print(f"\n--- Loading {len(DRUG_NAMES)} drugs from ChEMBL ---")
     drugs_loaded = 0
@@ -162,16 +181,29 @@ def main():
             drugs_not_found.append(drug_name)
             # Still insert with basic info from our known data
             brands = BRAND_NAMES.get(drug_name, [])
-            cursor.execute("""
-                INSERT INTO drugs (inn, brand_names, moa_class, modality, targets)
-                VALUES (%s, %s, %s, %s, %s)
-            """, (
-                drug_name,
-                json.dumps(brands) if brands else None,
-                MOA_CLASSES.get(drug_name, ""),
-                "peptide" if "insulin" in drug_name.lower() else "small_molecule",
-                None,
-            ))
+            if drug_col == 'inn':
+                cursor.execute("""
+                    INSERT INTO drugs (inn, drug_name, brand_names, moa_class, modality, targets)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                """, (
+                    drug_name,
+                    drug_name,
+                    json.dumps(brands) if brands else None,
+                    MOA_CLASSES.get(drug_name, ""),
+                    "peptide" if "insulin" in drug_name.lower() else "small_molecule",
+                    None,
+                ))
+            else:
+                cursor.execute("""
+                    INSERT INTO drugs (drug_name, brand_names, moa_class, modality, targets)
+                    VALUES (%s, %s, %s, %s, %s)
+                """, (
+                    drug_name,
+                    json.dumps(brands) if brands else None,
+                    MOA_CLASSES.get(drug_name, ""),
+                    "peptide" if "insulin" in drug_name.lower() else "small_molecule",
+                    None,
+                ))
             conn.commit()
             drugs_loaded += 1
             print(f"-> Inserted (manual, no ChEMBL match)")
@@ -220,13 +252,13 @@ def main():
             targets_str = json.dumps(targets) if targets else None
 
         # Check if drug already exists
-        cursor.execute("SELECT drug_id FROM drugs WHERE inn = %s", (drug_name,))
+        cursor.execute(f"SELECT drug_id FROM drugs WHERE {drug_col} = %s", (drug_name,))
         existing = cursor.fetchone()
         if existing:
             print(f"EXISTS, updating ChEMBL data")
-            cursor.execute("""
+            cursor.execute(f"""
                 UPDATE drugs SET chembl_id=%s, atc_code=%s, modality=%s, brand_names=%s, moa_class=%s, targets=%s, updated_at=NOW()
-                WHERE inn = %s
+                WHERE {drug_col} = %s
             """, (chembl_id, atc_code, modality, json.dumps(brands) if brands else None,
                   MOA_CLASSES.get(drug_name, ""), targets_str, drug_name))
             conn.commit()
