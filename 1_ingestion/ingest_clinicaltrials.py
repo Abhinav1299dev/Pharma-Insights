@@ -1,4 +1,5 @@
 import sys, os, pandas as pd
+from pathlib import Path
 from datetime import datetime, timedelta
 import numpy as np
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -45,9 +46,12 @@ def seed_clinical_pipeline_data():
     df = pd.DataFrame(parsed_trials)
     
     # 1. Process and cache through high performance columnar storage layer (.parquet)
-    os.makedirs("data_lake", exist_ok=True)
-    df.to_parquet("data_lake/clinical_trials_raw.parquet", index=False)
-    print("📦 Columnar cache layer saved cleanly to: data_lake/clinical_trials_raw.parquet")
+    base_dir = Path(__file__).resolve().parent.parent
+    data_lake_dir = base_dir / "data_lake"
+    data_lake_dir.mkdir(parents=True, exist_ok=True)
+    out_path = data_lake_dir / "clinical_trials_raw.parquet"
+    df.to_parquet(out_path, index=False)
+    print(f"📦 Columnar cache layer saved cleanly to: {out_path}")
     
     # 2. Push structural database transaction straight to PostgreSQL
     engine = get_db_engine()

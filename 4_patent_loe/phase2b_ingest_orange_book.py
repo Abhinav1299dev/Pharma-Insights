@@ -6,12 +6,14 @@ Matches products against our 43 drugs via ingredient name.
 
 import pyodbc
 import pandas as pd
+from pathlib import Path
 from datetime import datetime
 
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from db_config import CONN_STR
 
-DATA_DIR = "orange_book_data"
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATA_DIR = BASE_DIR / "orange_book_data"
 
 SALT_SUFFIXES = [
     " HYDROCHLORIDE", " HCL", " PHOSPHATE", " MALEATE", " MESYLATE",
