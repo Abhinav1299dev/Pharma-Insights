@@ -5,13 +5,14 @@ Pharma Pipeline Intelligence - Diabetes & Obesity
 For each drug in our DB, queries openFDA for FDA approval data.
 """
 import requests
-import pyodbc
 import json
 import time
 from datetime import datetime
 
+import psycopg2
+
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from db_config import CONN_STR
+from db_config import get_db_engine
 
 OPENFDA_BASE = "https://api.fda.gov/drug/drugsfda.json"
 
@@ -57,9 +58,9 @@ def main():
     print("=" * 70)
 
     # Connect
-    print("\nConnecting to Azure SQL...")
-    conn = pyodbc.connect(CONN_STR, timeout=30)
-    conn.autocommit = True
+    print("\nConnecting to local PostgreSQL...")
+    engine = get_db_engine()
+    conn = engine.raw_connection()
     cursor = conn.cursor()
     print("Connected!")
 
@@ -107,21 +108,24 @@ def main():
                     try:
                         cursor.execute("""
                             INSERT INTO approvals (drug_id, country, agency, application_number, approval_date, review_type)
-                            VALUES (?, 'US', 'FDA', ?, ?, ?)
+                            VALUES (%s, 'US', 'FDA', %s, %s, %s)
                         """, (drug_id, app_number, sub_date, review_type))
+                        conn.commit()
                         drug_approvals += 1
                         approvals_loaded += 1
-                    except pyodbc.IntegrityError:
+                    except psycopg2.IntegrityError:
+                        conn.rollback()
                         pass
 
             # Update drug's first_approval_date
             if drug_approvals > 0:
                 cursor.execute("""
                     UPDATE drugs SET first_approval_date = (
-                        SELECT MIN(approval_date) FROM approvals WHERE drug_id = ? AND approval_date IS NOT NULL
-                    ), highest_phase = 'approved', updated_at = GETUTCDATE()
-                    WHERE drug_id = ?
+                        SELECT MIN(approval_date) FROM approvals WHERE drug_id = %s AND approval_date IS NOT NULL
+                    ), highest_phase = 'approved', updated_at = NOW()
+                    WHERE drug_id = %s
                 """, (drug_id, drug_id))
+                conn.commit()
 
         if drug_approvals > 0:
             drugs_with_approvals += 1

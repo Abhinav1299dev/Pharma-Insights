@@ -3,13 +3,14 @@ Phase 1 Nachtrag: Fehlende Wirkstoffklassen nachladen
 ChEMBL Drug Master + Trial Linking + openFDA Approvals
 """
 import requests
-import pyodbc
 import json
 import time
 from datetime import datetime
 
+import psycopg2
+
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from db_config import CONN_STR
+from db_config import get_db_engine
 
 CHEMBL_BASE = "https://www.ebi.ac.uk/chembl/api/data"
 OPENFDA_BASE = "https://api.fda.gov/drug/drugsfda.json"
@@ -95,10 +96,10 @@ def main():
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 
-    conn = pyodbc.connect(CONN_STR, timeout=30)
-    conn.autocommit = True
+    engine = get_db_engine()
+    conn = engine.raw_connection()
     cursor = conn.cursor()
-    print("Connected to Azure SQL!")
+    print("Connected to local PostgreSQL!")
 
     # Pre-check
     cursor.execute("SELECT COUNT(*) FROM drugs")
@@ -125,7 +126,7 @@ def main():
         print(f"\n  {inn}...", end=" ")
 
         # Check if exists
-        cursor.execute("SELECT drug_id FROM drugs WHERE inn = ?", (inn,))
+        cursor.execute("SELECT drug_id FROM drugs WHERE inn = %s", (inn,))
         existing = cursor.fetchone()
         if existing:
             print("EXISTS (skipping)")
@@ -149,13 +150,14 @@ def main():
 
         cursor.execute("""
             INSERT INTO drugs (inn, chembl_id, atc_code, modality, brand_names, moa_class, targets)
-            OUTPUT INSERTED.drug_id
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            RETURNING drug_id
         """, (
             inn, chembl_id, atc_code, drug_info["modality"],
             brands_json, drug_info["moa_class"], targets_json
         ))
         new_id = cursor.fetchone()[0]
+        conn.commit()
         drug_ids[inn] = new_id
         drugs_added += 1
 
@@ -211,11 +213,13 @@ def main():
                 try:
                     cursor.execute("""
                         INSERT INTO drug_trials (drug_id, trial_id, role)
-                        VALUES (?, ?, 'comparator')
+                        VALUES (%s, %s, 'comparator')
                     """, (drug_id, trial_id))
+                    conn.commit()
                     new_links += 1
                     links_by_drug[inn] = links_by_drug.get(inn, 0) + 1
-                except pyodbc.IntegrityError:
+                except psycopg2.IntegrityError:
+                    conn.rollback()
                     pass
 
     print(f"\nNew drug-trial links: {new_links:,}")
@@ -268,21 +272,24 @@ def main():
                     try:
                         cursor.execute("""
                             INSERT INTO approvals (drug_id, country, agency, application_number, approval_date, review_type)
-                            VALUES (?, 'US', 'FDA', ?, ?, ?)
+                            VALUES (%s, 'US', 'FDA', %s, %s, %s)
                         """, (drug_id, app_number, sub_date, review_type))
+                        conn.commit()
                         drug_approval_count += 1
                         new_approvals += 1
-                    except pyodbc.IntegrityError:
+                    except psycopg2.IntegrityError:
+                        conn.rollback()
                         pass
 
         if drug_approval_count > 0:
             drugs_with_fda += 1
             cursor.execute("""
                 UPDATE drugs SET first_approval_date = (
-                    SELECT MIN(approval_date) FROM approvals WHERE drug_id = ? AND approval_date IS NOT NULL
-                ), highest_phase = 'approved', updated_at = GETUTCDATE()
-                WHERE drug_id = ?
+                    SELECT MIN(approval_date) FROM approvals WHERE drug_id = %s AND approval_date IS NOT NULL
+                ), highest_phase = 'approved', updated_at = NOW()
+                WHERE drug_id = %s
             """, (drug_id, drug_id))
+            conn.commit()
             print(f"{drug_approval_count} approvals")
         else:
             print("No approval records")
@@ -313,11 +320,12 @@ def main():
     # Updated top 15 drugs by trial count
     print(f"\nUpdated Top 15 Drugs by Trial Count:")
     cursor.execute("""
-        SELECT TOP 15 d.inn, d.moa_class, COUNT(dt.trial_id) AS cnt
+        SELECT d.inn, d.moa_class, COUNT(dt.trial_id) AS cnt
         FROM drugs d
         JOIN drug_trials dt ON d.drug_id = dt.drug_id
         GROUP BY d.inn, d.moa_class
         ORDER BY cnt DESC
+        LIMIT 15
     """)
     for i, row in enumerate(cursor.fetchall(), 1):
         print(f"  {i:2d}. {row[0]:25s} {row[1]:35s} {row[2]:>5,}")

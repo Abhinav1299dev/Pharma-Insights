@@ -6,14 +6,15 @@ Loads drug entities from ChEMBL API, then links them to trials
 via string matching on raw_interventions.
 """
 import requests
-import pyodbc
 import json
 import time
 import sys
 from datetime import datetime
 
+import psycopg2
+
 import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from db_config import CONN_STR
+from db_config import get_db_engine
 
 CHEMBL_BASE = "https://www.ebi.ac.uk/chembl/api/data"
 
@@ -140,9 +141,9 @@ def main():
     print("=" * 70)
 
     # Connect
-    print("\nConnecting to Azure SQL...")
-    conn = pyodbc.connect(CONN_STR, timeout=30)
-    conn.autocommit = True
+    print("\nConnecting to local PostgreSQL...")
+    engine = get_db_engine()
+    conn = engine.raw_connection()
     cursor = conn.cursor()
     print("Connected!")
 
@@ -163,7 +164,7 @@ def main():
             brands = BRAND_NAMES.get(drug_name, [])
             cursor.execute("""
                 INSERT INTO drugs (inn, brand_names, moa_class, modality, targets)
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s)
             """, (
                 drug_name,
                 json.dumps(brands) if brands else None,
@@ -171,6 +172,7 @@ def main():
                 "peptide" if "insulin" in drug_name.lower() else "small_molecule",
                 None,
             ))
+            conn.commit()
             drugs_loaded += 1
             print(f"-> Inserted (manual, no ChEMBL match)")
             continue
@@ -218,25 +220,27 @@ def main():
             targets_str = json.dumps(targets) if targets else None
 
         # Check if drug already exists
-        cursor.execute("SELECT drug_id FROM drugs WHERE inn = ?", (drug_name,))
+        cursor.execute("SELECT drug_id FROM drugs WHERE inn = %s", (drug_name,))
         existing = cursor.fetchone()
         if existing:
             print(f"EXISTS, updating ChEMBL data")
             cursor.execute("""
-                UPDATE drugs SET chembl_id=?, atc_code=?, modality=?, brand_names=?, moa_class=?, targets=?, updated_at=GETUTCDATE()
-                WHERE inn = ?
+                UPDATE drugs SET chembl_id=%s, atc_code=%s, modality=%s, brand_names=%s, moa_class=%s, targets=%s, updated_at=NOW()
+                WHERE inn = %s
             """, (chembl_id, atc_code, modality, json.dumps(brands) if brands else None,
                   MOA_CLASSES.get(drug_name, ""), targets_str, drug_name))
+            conn.commit()
         else:
             cursor.execute("""
                 INSERT INTO drugs (inn, chembl_id, atc_code, modality, brand_names, moa_class, targets)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
             """, (
                 drug_name, chembl_id, atc_code, modality,
                 json.dumps(brands) if brands else None,
                 MOA_CLASSES.get(drug_name, ""),
                 targets_str,
             ))
+            conn.commit()
             drugs_loaded += 1
             print(f"OK ({chembl_id}, ATC: {atc_code}, {modality})")
 
@@ -292,11 +296,13 @@ def main():
                 try:
                     cursor.execute("""
                         INSERT INTO drug_trials (drug_id, trial_id, role)
-                        VALUES (?, ?, 'experimental')
+                        VALUES (%s, %s, 'experimental')
                     """, (drug_id, trial_id))
+                    conn.commit()
                     links_created += 1
                     links_by_drug[inn] = links_by_drug.get(inn, 0) + 1
-                except pyodbc.IntegrityError:
+                except psycopg2.IntegrityError:
+                    conn.rollback()
                     pass  # Already linked
 
     print(f"\nDrug-Trial links created: {links_created:,}")
