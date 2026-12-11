@@ -1,6 +1,10 @@
 # Pharma Insights – Healthcare Analytics Platform
 
-> **Language:** Python | SQL | Streamlit
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-warehouse-4169E1?logo=postgresql&logoColor=white)
+![Parquet](https://img.shields.io/badge/Apache%20Parquet-storage-50ABF1?logo=apache&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **An open-source healthcare analytics and clinical intelligence platform built natively on Linux, shifting heavy data architectures from legacy cloud pipelines to local PostgreSQL engines and high-performance Parquet storage layers.**
 
