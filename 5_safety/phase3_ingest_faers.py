@@ -112,19 +112,13 @@ def load_serious_aes(cursor, drug_id, inn):
     return updated
 
 
-def load_ae_trends(cursor, drug_id, inn, serious_only=False):
-    """3c/3d) Load temporal AE trends, aggregate to quarters."""
-    search = f'patient.drug.openfda.generic_name:"{inn}"'
-    if serious_only:
-        search += "+AND+serious:1"
-    url = f"{BASE_URL}?search={search}&count=receivedate"
-    data = api_get(url)
-    if not data or "results" not in data:
-        return 0
+def aggregate_to_quarters(results):
+    """Sum openFDA daily report counts ({"time": "YYYYMMDD", "count": n}) per quarter.
 
-    # Aggregate daily data to quarters
+    Returns a dict keyed by the quarter start date ("YYYY-01-01", "YYYY-04-01", ...).
+    """
     quarters = {}
-    for item in data["results"]:
+    for item in results:
         time_str = item.get("time", "")
         count = item.get("count", 0)
         if len(time_str) < 6:
@@ -146,6 +140,21 @@ def load_ae_trends(cursor, drug_id, inn, serious_only=False):
             q_date = f"{year}-10-01"
 
         quarters[q_date] = quarters.get(q_date, 0) + count
+    return quarters
+
+
+def load_ae_trends(cursor, drug_id, inn, serious_only=False):
+    """3c/3d) Load temporal AE trends, aggregate to quarters."""
+    search = f'patient.drug.openfda.generic_name:"{inn}"'
+    if serious_only:
+        search += "+AND+serious:1"
+    url = f"{BASE_URL}?search={search}&count=receivedate"
+    data = api_get(url)
+    if not data or "results" not in data:
+        return 0
+
+    # Aggregate daily data to quarters
+    quarters = aggregate_to_quarters(data["results"])
 
     inserted = 0
     for q_date, total in quarters.items():

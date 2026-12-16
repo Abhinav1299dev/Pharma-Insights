@@ -2,26 +2,17 @@ import sys
 from db_config import get_db_engine
 from sqlalchemy import MetaData, Table, Column, Integer, String, Float, Date, Text, Boolean, DateTime, ForeignKey, JSON, func
 
+# Tables dropped before re-creation so FK types are rebuilt consistently.
+DROP_TABLES = [
+    'approvals', 'drug_indications', 'trial_indications', 'drug_trials',
+    'trials', 'indications', 'companies', 'safety_events',
+    'clinical_trials', 'drugs'
+]
 
-def build_local_tables():
-    print("🛠️  Deploying analytical relational tables to local Postgres schema...")
-    engine = get_db_engine()
+
+def build_metadata():
+    """Return the SQLAlchemy MetaData describing the local warehouse tables."""
     metadata = MetaData()
-
-    # Drop any legacy tables first so FK types are rebuilt consistently.
-    drop_tables = [
-        'approvals', 'drug_indications', 'trial_indications', 'drug_trials',
-        'trials', 'indications', 'companies', 'safety_events',
-        'clinical_trials', 'drugs'
-    ]
-    with engine.begin() as conn:
-        for table in drop_tables:
-            conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table} CASCADE")
-
-    # Some older runs may have left behind a `drugs` table with a different PK type.
-    # Re-creating it from scratch avoids incompatible foreign-key definitions.
-    with engine.begin() as conn:
-        conn.exec_driver_sql("DROP TABLE IF EXISTS public.drugs CASCADE")
 
     # Core Drug Registry
     Table('drugs', metadata,
@@ -134,7 +125,24 @@ def build_local_tables():
         Column('reported_cases', Integer)
     )
 
-    metadata.create_all(engine)
+    return metadata
+
+
+def build_local_tables():
+    print("🛠️  Deploying analytical relational tables to local Postgres schema...")
+    engine = get_db_engine()
+
+    # Drop any legacy tables first so FK types are rebuilt consistently.
+    with engine.begin() as conn:
+        for table in DROP_TABLES:
+            conn.exec_driver_sql(f"DROP TABLE IF EXISTS {table} CASCADE")
+
+    # Some older runs may have left behind a `drugs` table with a different PK type.
+    # Re-creating it from scratch avoids incompatible foreign-key definitions.
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE IF EXISTS public.drugs CASCADE")
+
+    build_metadata().create_all(engine)
     print("✅ Local database layer tables instantiated flawlessly inside 'pharma_insights_db'!")
 
 if __name__ == "__main__":

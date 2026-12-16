@@ -113,6 +113,39 @@ def classify_company(name, canonical_name=None):
     return "biotech"
 
 
+def build_variant_lookup(normalization=COMPANY_NORMALIZATION):
+    """Build a reverse lookup of lower-cased name variant -> canonical company name."""
+    variant_to_canonical = {}
+    for canonical, variants in normalization.items():
+        for v in variants:
+            variant_to_canonical[v.lower()] = canonical
+    return variant_to_canonical
+
+
+def resolve_canonical_name(sponsor_name, variant_to_canonical, normalization=COMPANY_NORMALIZATION):
+    """Map a raw sponsor name to a canonical company name, or None if unknown."""
+    sponsor_lower = sponsor_name.lower().strip()
+
+    # 1. Check normalization map
+    canonical = variant_to_canonical.get(sponsor_lower)
+
+    # 2. If no exact match, try normalized name
+    if not canonical:
+        normalized = normalize_name(sponsor_name).lower()
+        canonical = variant_to_canonical.get(normalized)
+
+    # 3. If still no match, try partial matching on big pharma
+    if not canonical:
+        for can_name, variants in normalization.items():
+            for v in variants:
+                if v.lower() in sponsor_lower or sponsor_lower in v.lower():
+                    canonical = can_name
+                    break
+            if canonical:
+                break
+    return canonical
+
+
 def main():
     print("=" * 70)
     print("AUFGABE 3: Company Resolution")
@@ -136,10 +169,7 @@ def main():
     print(f"Unique sponsor names: {len(sponsors)}")
 
     # Build reverse lookup: variant -> canonical name
-    variant_to_canonical = {}
-    for canonical, variants in COMPANY_NORMALIZATION.items():
-        for v in variants:
-            variant_to_canonical[v.lower()] = canonical
+    variant_to_canonical = build_variant_lookup()
 
     # Process sponsors
     company_cache = {}  # canonical_name -> company_id
@@ -148,25 +178,8 @@ def main():
     unmatched_sponsors = []
 
     for sponsor_name, trial_count in sponsors:
-        sponsor_lower = sponsor_name.lower().strip()
-
-        # 1. Check normalization map
-        canonical = variant_to_canonical.get(sponsor_lower)
-
-        # 2. If no exact match, try normalized name
-        if not canonical:
-            normalized = normalize_name(sponsor_name).lower()
-            canonical = variant_to_canonical.get(normalized)
-
-        # 3. If still no match, try partial matching on big pharma
-        if not canonical:
-            for can_name, variants in COMPANY_NORMALIZATION.items():
-                for v in variants:
-                    if v.lower() in sponsor_lower or sponsor_lower in v.lower():
-                        canonical = can_name
-                        break
-                if canonical:
-                    break
+        # 1-3. Exact, suffix-normalized, then partial match against known companies
+        canonical = resolve_canonical_name(sponsor_name, variant_to_canonical)
 
         # 4. Determine final name and type
         if canonical:

@@ -25,6 +25,7 @@ BIOLOGICS = [
 # BPCIA: 12-year Reference Product Exclusivity for biologics
 # 4-year data exclusivity + 12-year market exclusivity from date of first licensure
 BPCIA_YEARS = 12
+BPCIA_DATA_EXCLUSIVITY_YEARS = 4
 
 
 def parse_fda_date(date_str):
@@ -35,6 +36,19 @@ def parse_fda_date(date_str):
         return datetime.strptime(str(date_str)[:8], "%Y%m%d").date()
     except ValueError:
         return None
+
+
+def find_original_approval(submissions):
+    """Return the status date of the first ORIG submission, or None."""
+    for sub in submissions:
+        if sub.get("submission_type") == "ORIG":
+            return parse_fda_date(sub.get("submission_status_date"))
+    return None
+
+
+def add_years(d, years):
+    """Shift a date by whole calendar years (same month and day)."""
+    return d.replace(year=d.year + years)
 
 
 def get_fda_data(brand):
@@ -94,11 +108,7 @@ def main():
         sponsor = target.get("sponsor_name", bio["sponsor"])
 
         # Find original approval date from submissions
-        orig_approval = None
-        for sub in target.get("submissions", []):
-            if sub.get("submission_type") == "ORIG":
-                orig_approval = parse_fda_date(sub.get("submission_status_date"))
-                break
+        orig_approval = find_original_approval(target.get("submissions", []))
 
         print(f"  Application: BLA{app_no}, Sponsor: {sponsor}")
         print(f"  Original Approval: {orig_approval}")
@@ -155,7 +165,7 @@ def main():
 
         # Calculate BPCIA exclusivity (12 years from original approval)
         if orig_approval:
-            bpcia_expiry = orig_approval.replace(year=orig_approval.year + BPCIA_YEARS)
+            bpcia_expiry = add_years(orig_approval, BPCIA_YEARS)
             product_no_excl = "001"
 
             try:
@@ -179,7 +189,7 @@ def main():
                     print(f"  Exclusivity insert error: {e}")
 
             # Also add 4-year data exclusivity
-            data_excl = orig_approval.replace(year=orig_approval.year + 4)
+            data_excl = add_years(orig_approval, BPCIA_DATA_EXCLUSIVITY_YEARS)
             try:
                 cursor.execute(
                     """
