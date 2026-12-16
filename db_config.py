@@ -13,6 +13,11 @@ DB_NAME = os.environ.get("DB_NAME", "pharma_insights_db")
 #   export DB_PASSWORD=postgres
 #   export DB_NAME=pharma_insights_db
 
+# ODBC connection string for the scripts that still target the original SQL Server
+# database through pyodbc (2_enrichment, 3_linking, 4_patent_loe, 5_safety, 6_pricing,
+# coverage_quickwins.py). Set AZURE_SQL_CONN_STR (see .env.example) to run them.
+CONN_STR = os.environ.get("AZURE_SQL_CONN_STR", "")
+
 def get_db_engine():
     """Generates an optimized processing engine string linking directly to local storage."""
     connection_url = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
