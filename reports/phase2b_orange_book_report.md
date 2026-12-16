@@ -1,19 +1,19 @@
 # Phase 2b: Orange Book & Purple Book Ingest Report
 
-## Zusammenfassung
+## Summary
 
-| Metrik | Wert |
-|--------|------|
-| Orange Book Products geladen | 47,588 |
-| Purple Book Products geladen | 12 |
-| Drugs mit Match (von 43) | 34 |
-| Patente geladen | 17,150 |
+| Metric | Value |
+|--------|-------|
+| Orange Book products loaded | 47,588 |
+| Purple Book products loaded | 12 |
+| Drugs matched (of 43) | 34 |
+| Patents loaded | 17,150 |
 | Exclusivity Records | 2,254 |
-| LOE-Summary berechnet | 34 Drugs |
+| LOE summaries computed | 34 drugs |
 
 ## Drug Matching
 
-| Drug | Quelle | Appl_No | Trade Name | Match |
+| Drug | Source | Appl_No | Trade Name | Match |
 |------|--------|---------|------------|-------|
 | acarbose | Orange Book | N020482 | PRECOSE | Y |
 | alogliptin | Orange Book | N022271 | NESINA | Y |
@@ -105,7 +105,7 @@
 | tirzepatide | Orange Book | N217806 | ZEPBOUND (AUTOINJECTOR) | Y |
 | cagrilintide | - | - | - | N (Amylin Analogue) |
 | danuglipron | - | - | - | N (Oral GLP-1 RA (Small Molecule)) |
-| gliclazide | - | - | - | N (Sulfonylharnstoff) |
+| gliclazide | - | - | - | N (Sulfonylurea) |
 | insulin icodec | - | - | - | N (Insulin (Weekly)) |
 | orforglipron | - | - | - | N (Oral GLP-1 RA (Small Molecule)) |
 | pemvidutide | - | - | - | N (GLP-1/Glucagon Dual Agonist) |
@@ -113,9 +113,9 @@
 | survodutide | - | - | - | N (GLP-1/Glucagon Dual Agonist) |
 | vildagliptin | - | - | - | N (DPP-4 Inhibitor) |
 
-## LOE-Kalender (bis 2036)
+## LOE Calendar (through 2036)
 
-| Drug | Trade Name | LOE Date | Jahre bis LOE | Patente | Patent-Typ | Exclusivity |
+| Drug | Trade Name | LOE Date | Years to LOE | Patents | Patent Types | Exclusivity |
 |------|-----------|----------|---------------|---------|-----------|-------------|
 | dulaglutide | TRULICITY | 2026-09-18 | 0.6 | 0 | - | BPCIA-12, BPCIA-4 |
 | insulin lispro | HUMALOG KWIKPEN | 2027-05-26 | 1.3 | 0 | - | BPCIA-12, BPCIA-4 |
@@ -131,9 +131,9 @@
 | bromocriptine | PARLODEL | 2032-04-30 | 6.2 | 13 | Use, Product | - |
 | bexagliflozin | BRENZAVVY | 2032-05-14 | 6.3 | 6 | Substance, Use, Product | NCE |
 
-## LOE nach 2036 (starker Patentschutz)
+## LOE after 2036 (strong patent protection)
 
-| Drug | Trade Name | LOE Date | Jahre bis LOE | Patente |
+| Drug | Trade Name | LOE Date | Years to LOE | Patents |
 |------|-----------|----------|---------------|---------|
 | obeticholic acid | OCALIVA | 2036-04-26 | 10.2 | 7 |
 | liraglutide | VICTOZA | 2037-07-09 | 11.4 | 4 |
@@ -146,53 +146,53 @@
 | tirzepatide | MOUNJARO (AUTOINJECTOR) | 2041-12-30 | 15.9 | 8 |
 | resmetirom | REZDIFFRA | 2045-02-04 | 19.0 | 6 |
 
-## Bereits post-LOE (Generika/Biosimilars moeglich)
+## Already post-LOE (generics/biosimilars possible)
 
-| Drug | Trade Name | LOE Date | Jahre seit LOE |
+| Drug | Trade Name | LOE Date | Years since LOE |
 |------|-----------|----------|----------------|
 | insulin aspart | NOVOLOG MIX 70/30 FLEXPEN | 2013-11-01 | 12.3 |
 | insulin glargine | LANTUS SOLOSTAR | 2012-04-20 | 13.8 |
 
-## Patent-Analyse
+## Patent Analysis
 
-- Drugs mit Substance-Patenten: 18
-- Drugs mit Use-Patenten: 19
-- Drugs mit Product-Patenten: 20
-- Durchschnittliche Patente pro Drug (nur Drugs mit Patenten): 14.4
+- Drugs with substance patents: 18
+- Drugs with use patents: 19
+- Drugs with product patents: 20
+- Average patents per drug (drugs with patents only): 14.4
 
-### Patent-Landschaft pro MoA-Klasse
+### Patent Landscape by MoA Class
 
 | MoA Class | Avg Patents | Earliest LOE | Latest LOE |
 |-----------|------------|-------------|-----------|
-| Alpha-Glucosidase-Inhibitor | 0.0 | None | None |
+| Alpha-Glucosidase Inhibitor | 0.0 | None | None |
 | Amylin Analogue | 0.0 | None | None |
 | Bile Acid Sequestrant | 0.0 | None | None |
-| Meglitinid | 0.0 | None | None |
+| Meglitinide | 0.0 | None | None |
 | Insulin (Basal) | 0.0 | 2012-04-20 | 2012-04-20 |
 | Insulin (Rapid-acting) | 0.0 | 2013-11-01 | 2027-05-26 |
 | GLP-1 Receptor Agonist | 12.5 | 2026-09-18 | 2041-02-17 |
 | Insulin (Ultra-long-acting) | 0.0 | 2027-09-25 | 2027-09-25 |
-| Sulfonylharnstoff | 0.7 | 2028-06-08 | 2028-06-08 |
+| Sulfonylurea | 0.7 | 2028-06-08 | 2028-06-08 |
 | Thiazolidinedione (PPAR-gamma) | 4.0 | 2029-06-04 | 2029-06-04 |
 | DPP-4 Inhibitor | 11.0 | 2029-06-16 | 2040-10-23 |
 | SGLT2 Inhibitor | 20.8 | 2029-08-26 | 2041-10-01 |
 | SGLT1/SGLT2 Inhibitor | 3.0 | 2030-10-07 | 2030-10-07 |
-| Dopamin-Agonist (D2) | 13.0 | 2032-04-30 | 2032-04-30 |
+| Dopamine Agonist (D2) | 13.0 | 2032-04-30 | 2032-04-30 |
 | FXR Agonist | 7.0 | 2036-04-26 | 2036-04-26 |
 | Biguanide | 43.0 | 2037-12-08 | 2037-12-08 |
 | GIP/GLP-1 Dual Agonist | 8.0 | 2041-12-30 | 2041-12-30 |
 | THR-beta Agonist | 6.0 | 2045-02-04 | 2045-02-04 |
 
-## Probleme & Empfehlungen
+## Issues & Recommendations
 
-### Bekannte Einschraenkungen
-- **9 Drugs ohne LOE-Daten:** 7 Pipeline-Drugs (nicht zugelassen), Gliclazide (nicht in USA), Vildagliptin (nur EU)
-- **Biologics (Purple Book):** Keine Patent-Daten verfuegbar -- BPCIA 12-Jahres-Exklusivitaet als Proxy verwendet
-- **Combo-Products:** Manche Drugs erscheinen in Kombinations-Produkten (z.B. Metformin in Janumet, Invokamet) -- LOE bezieht sich auf das letzte ablaufende Patent aller zugehoerigen Produkte
-- **Patent Challenges:** Paragraph IV Challenges und IPR-Entscheidungen nicht beruecksichtigt -- tatsaechliche Generic-Entry kann frueher erfolgen
+### Known Limitations
+- **9 drugs without LOE data:** 7 pipeline drugs (not approved), gliclazide (not approved in the US), vildagliptin (EU only)
+- **Biologics (Purple Book):** No patent data available -- BPCIA 12-year exclusivity used as a proxy
+- **Combination products:** Some drugs appear in combination products (e.g. metformin in Janumet, Invokamet) -- LOE refers to the last-expiring patent across all related products
+- **Patent challenges:** Paragraph IV challenges and IPR decisions are not considered -- actual generic entry may happen earlier
 
-### Empfehlungen
-1. **Dashboard-Integration:** LOE-Kalender als Timeline-Chart, Patent-Portfolio als Bubble-Chart
-2. **Commercial Alerts:** Drugs mit LOE < 2 Jahre markieren (Dulaglutide, Insulin Lispro, Insulin Degludec)
-3. **BD&L Opportunities:** Post-LOE Drugs als Generika/Biosimilar-Opportunities flaggen
-4. **Patent Cliff Analysis:** GLP-1 Klasse hat starken Schutz bis 2037-2041 -- Hochpreisphase
+### Recommendations
+1. **Dashboard integration:** LOE calendar as a timeline chart, patent portfolio as a bubble chart
+2. **Commercial alerts:** Flag drugs with LOE < 2 years (dulaglutide, insulin lispro, insulin degludec)
+3. **BD&L opportunities:** Flag post-LOE drugs as generic/biosimilar opportunities
+4. **Patent cliff analysis:** The GLP-1 class has strong protection until 2037-2041 -- premium pricing phase

@@ -1,24 +1,24 @@
 # Coverage Improvement Report
-**Datum:** 2026-02-09
-**Kontext:** Quick-Win Verbesserungen fuer Trial-Indication Linking
+**Date:** 2026-02-09
+**Context:** Quick-win improvements for trial-indication linking
 
 ---
 
-## Zusammenfassung
+## Summary
 
-| Metrik | Vorher | Nachher | Diff |
+| Metric | Before | After | Diff |
 |--------|--------|---------|------|
-| **Trials mit Indication** | 25.006 | **25.852** | **+846** |
-| **Trial-Indication Links** | 29.762 | **30.633** | **+871** |
-| **Coverage** | 76,2% | **78,8%** | **+2,6 PP** |
+| **Trials with Indication** | 25,006 | **25,852** | **+846** |
+| **Trial-Indication Links** | 29,762 | **30,633** | **+871** |
+| **Coverage** | 76.2% | **78.8%** | **+2.6 PP** |
 
 ---
 
-## Quick-Win 1: Zusaetzliche Synonyme
+## Quick Win 1: Additional Synonyms
 
-**Ergebnis: +630 Trials, +655 Links**
+**Result: +630 trials, +655 links**
 
-| Indication | Neue Links | Beispiel-Synonyme |
+| Indication | New Links | Example Synonyms |
 |-----------|-----------|-------------------|
 | Type 2 Diabetes Mellitus | +231 | "Type2 Diabetes Mellitus", "DM Type 2", "Non-Insulin Dependent DM" |
 | Prediabetes | +180 | "Insulin Resistance" (139x), "Glucose Metabolism Disorders" |
@@ -28,38 +28,38 @@
 | Obesity | +8 | "BMI", "Obesity Hypoventilation Syndrome" |
 | Overweight | +7 | "Overweight and Obesity", "Obese or Overweight" |
 
-**Groesster Gewinn:** "Insulin Resistance" als Prediabetes-Synonym (+139 Trials) und Klammer-Varianten von NASH/NAFLD.
+**Biggest gain:** "Insulin Resistance" as a prediabetes synonym (+139 trials) and parenthesized variants of NASH/NAFLD.
 
 ---
 
-## Quick-Win 2: Heuristik fuer Generisches "Diabetes"
+## Quick Win 2: Heuristic for Generic "Diabetes"
 
-**870 Trials** hatten nur "Diabetes Mellitus" / "Diabetes" als Condition ohne Type-Spezifikation.
+**870 trials** had only "Diabetes Mellitus" / "Diabetes" as the condition, without a type specification.
 
-| Zuordnungsmethode | Trials | Davon T2DM | Davon T1DM |
+| Assignment Method | Trials | Of Which T2DM | Of Which T1DM |
 |-------------------|--------|-----------|-----------|
-| Via Co-Conditions (Obesity, MetSyn...) | 38 | 35 | 3 |
-| Via Interventions (Metformin, SGLT2...) | 173 | 130 | 43 |
-| Via Fallback (Phase4 + Industry Sponsor) | 5 | 5 | 0 |
-| **Total zugeordnet** | **216** | **170** | **46** |
-| Ambiguous (nicht zugeordnet) | 654 | - | - |
+| Via co-conditions (Obesity, MetSyn...) | 38 | 35 | 3 |
+| Via interventions (Metformin, SGLT2...) | 173 | 130 | 43 |
+| Via fallback (Phase4 + industry sponsor) | 5 | 5 | 0 |
+| **Total assigned** | **216** | **170** | **46** |
+| Ambiguous (not assigned) | 654 | - | - |
 
-**Ergebnis: +216 Trials (170x T2DM, 46x T1DM)**
+**Result: +216 trials (170x T2DM, 46x T1DM)**
 
-Die 654 nicht zugeordneten Trials bleiben konservativ ungemappt - sie haben weder eindeutige Co-Conditions noch Diabetes-spezifische Interventions.
+The 654 unassigned trials conservatively remain unmapped - they have neither unambiguous co-conditions nor diabetes-specific interventions.
 
 ---
 
-## Aktualisierte Indication-Verteilung
+## Updated Indication Distribution
 
-| Indication | Trials | Aenderung |
+| Indication | Trials | Change |
 |-----------|--------|-----------|
-| Obesity | 10.953 | +8 |
-| Type 2 Diabetes Mellitus | 9.114 | +401 |
-| Type 1 Diabetes Mellitus | 3.387 | +126 |
-| Overweight | 2.203 | +7 |
-| Metabolic Syndrome | 1.701 | -- |
-| Non-alcoholic Fatty Liver Disease | 1.185 | +69 |
+| Obesity | 10,953 | +8 |
+| Type 2 Diabetes Mellitus | 9,114 | +401 |
+| Type 1 Diabetes Mellitus | 3,387 | +126 |
+| Overweight | 2,203 | +7 |
+| Metabolic Syndrome | 1,701 | -- |
+| Non-alcoholic Fatty Liver Disease | 1,185 | +69 |
 | Prediabetes | 865 | +180 |
 | NASH / MASH | 571 | +80 |
 | Diabetic Kidney Disease | 227 | -- |
@@ -69,28 +69,28 @@ Die 654 nicht zugeordneten Trials bleiben konservativ ungemappt - sie haben wede
 
 ---
 
-## Verbleibende Luecke: 6.959 Trials (21,2%)
+## Remaining Gap: 6,959 Trials (21.2%)
 
-| Kategorie | Geschaetzte Anzahl | Aktion |
+| Category | Estimated Count | Action |
 |-----------|-------------------|--------|
-| Co-Morbidity (Kardio, Onko, Infektio) | ~4.000 | Korrekt unmatched, ausserhalb Scope |
-| Seltene Erkrankungen (Prader-Willi, Celiac...) | ~800 | Korrekt unmatched |
-| Ambiguous Diabetes (kein Typ erkennbar) | ~654 | Konservativ ungemappt |
-| Healthy Volunteers / PK-Studien | ~400 | Korrekt unmatched |
-| Lifestyle/Behavioral (Exercise, Diet) | ~500 | Korrekt unmatched |
-| Sonstige | ~600 | Diverse |
+| Co-morbidity (cardio, onco, infectious disease) | ~4,000 | Correctly unmatched, out of scope |
+| Rare diseases (Prader-Willi, Celiac...) | ~800 | Correctly unmatched |
+| Ambiguous diabetes (no type identifiable) | ~654 | Conservatively unmapped |
+| Healthy volunteers / PK studies | ~400 | Correctly unmatched |
+| Lifestyle/behavioral (Exercise, Diet) | ~500 | Correctly unmatched |
+| Other | ~600 | Miscellaneous |
 
-**Fazit:** Die verbleibenden 21,2% sind ganz ueberwiegend Trials deren primaere Indication ausserhalb unseres Diabetes/Obesity-Scope liegt. Die erreichbare Coverage mit den gegebenen 12 Indikationen liegt bei ca. 80% - wir sind jetzt bei 78,8% und damit nahe am Maximum.
+**Conclusion:** The remaining 21.2% are overwhelmingly trials whose primary indication lies outside our diabetes/obesity scope. The achievable coverage with the given 12 indications is approx. 80% - we are now at 78.8% and therefore close to the maximum.
 
 ---
 
-## Dateien
+## Files
 
-| Datei | Beschreibung |
+| File | Description |
 |-------|-------------|
-| `coverage_quickwins.py` | Quick-Win Matching-Skript |
-| `coverage_improvement_report.md` | Dieser Report |
+| `coverage_quickwins.py` | Quick-win matching script |
+| `coverage_improvement_report.md` | This report |
 
 ---
 
-*Trial-Indication Coverage: 76,2% -> 78,8% (+846 Trials)*
+*Trial-indication coverage: 76.2% -> 78.8% (+846 trials)*

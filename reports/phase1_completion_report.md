@@ -1,31 +1,31 @@
 # Phase 1 Completion Report: Entity Linking & Company Resolution
-**Projekt:** Pharma Pipeline Intelligence (Diabetes & Obesity)
-**Datum:** 2026-02-09
-**Status:** PHASE 1 VOLLSTAENDIG ABGESCHLOSSEN
+**Project:** Pharma Pipeline Intelligence (Diabetes & Obesity)
+**Date:** 2026-02-09
+**Status:** PHASE 1 FULLY COMPLETE
 
 ---
 
 ## 1. Executive Summary
 
-| Linking-Typ | Coverage | Links |
+| Linking Type | Coverage | Links |
 |-------------|----------|-------|
-| Trial -> Indication | **76,2%** (25.006 / 32.811) | 29.762 |
+| Trial -> Indication | **76.2%** (25,006 / 32,811) | 29,762 |
 | Drug -> Indication | **100%** (43 / 43) | 238 |
-| Trial -> Company | **100%** (32.811 / 32.811) | 32.811 |
+| Trial -> Company | **100%** (32,811 / 32,811) | 32,811 |
 | Fully Linked Drugs (Drug->Trial->Ind->Company) | **100%** (43 / 43) | - |
 
-### Datenbank-Uebersicht
+### Database Overview
 
-| Tabelle | Rows | Status |
+| Table | Rows | Status |
 |---------|------|--------|
-| trials | 32.811 | Geladen |
-| drugs | 43 | Geladen |
-| drug_trials | 6.766 | Geladen |
-| indications | 13 | Geladen |
-| trial_indications | 29.762 | NEU |
-| drug_indications | 238 | NEU |
-| approvals | 1.678 | Geladen |
-| companies | 6.023 | NEU |
+| trials | 32,811 | Loaded |
+| drugs | 43 | Loaded |
+| drug_trials | 6,766 | Loaded |
+| indications | 13 | Loaded |
+| trial_indications | 29,762 | NEW |
+| drug_indications | 238 | NEW |
+| approvals | 1,678 | Loaded |
+| companies | 6,023 | NEW |
 | patents | 0 | Phase 2 |
 | market_data | 0 | Phase 5 |
 | predictions | 0 | Phase 3 |
@@ -38,23 +38,23 @@
 
 | Indication | Trials | % of Total |
 |-----------|--------|------------|
-| Obesity | 10.945 | 33,4% |
-| Type 2 Diabetes Mellitus | 8.713 | 26,6% |
-| Type 1 Diabetes Mellitus | 3.261 | 9,9% |
-| Overweight | 2.196 | 6,7% |
-| Metabolic Syndrome | 1.701 | 5,2% |
-| Non-alcoholic Fatty Liver Disease | 1.116 | 3,4% |
-| Prediabetes | 685 | 2,1% |
-| NASH / MASH | 491 | 1,5% |
-| Diabetic Kidney Disease | 227 | 0,7% |
-| Gestational Diabetes | 188 | 0,6% |
-| Diabetic Neuropathy | 154 | 0,5% |
-| Diabetic Retinopathy | 85 | 0,3% |
+| Obesity | 10,945 | 33.4% |
+| Type 2 Diabetes Mellitus | 8,713 | 26.6% |
+| Type 1 Diabetes Mellitus | 3,261 | 9.9% |
+| Overweight | 2,196 | 6.7% |
+| Metabolic Syndrome | 1,701 | 5.2% |
+| Non-alcoholic Fatty Liver Disease | 1,116 | 3.4% |
+| Prediabetes | 685 | 2.1% |
+| NASH / MASH | 491 | 1.5% |
+| Diabetic Kidney Disease | 227 | 0.7% |
+| Gestational Diabetes | 188 | 0.6% |
+| Diabetic Neuropathy | 154 | 0.5% |
+| Diabetic Retinopathy | 85 | 0.3% |
 
-**23,8% nicht zugeordnet:** Trials mit Co-Conditions wie "Cardiovascular Disease", "Hypertension", "Heart Failure" etc. die ausserhalb unseres Scope liegen. Diese Trials sind trotzdem in der DB (z.B. CVOTs fuer Diabetes-Drugs).
+**23.8% not assigned:** Trials with co-conditions such as "Cardiovascular Disease", "Hypertension", "Heart Failure", etc. that fall outside our scope. These trials are still in the DB (e.g. CVOTs for diabetes drugs).
 
-### Top Unmatched Conditions (fuer spaetere Scope-Erweiterung)
-- Diabetes/Diabetes Mellitus (ohne Type): 2.316x - Edge Case, oft T2DM
+### Top Unmatched Conditions (for later scope expansion)
+- Diabetes/Diabetes Mellitus (without type): 2,316x - edge case, often T2DM
 - Hypertension: 797x
 - Insulin Resistance: 693x
 - Cardiovascular Diseases: 746x
@@ -64,24 +64,24 @@
 
 ## 3. Drug-Indication Matrix
 
-### Approved Drugs (mit mindestens 1 approved Indication)
+### Approved Drugs (with at least 1 approved indication)
 
-| Drug | T2DM | T1DM | Obesity | NASH | Weitere |
+| Drug | T2DM | T1DM | Obesity | NASH | Other |
 |------|------|------|---------|------|---------|
 | semaglutide | P4 | P4 | P4 | P4 | DKD, MetSyn, Prediab |
 | tirzepatide | V P4 | P4 | V P4 | P4 | NAFLD, Overweight |
 | liraglutide | V P4 | P4 | V P4 | P4 | GDM, DKD, MetSyn |
 | empagliflozin | P4 | P4 | P4 | P4 | DKD, NAFLD, MetSyn |
 | dapagliflozin | P4 | P4 | P4 | P3 | DKD, NAFLD, MetSyn |
-| metformin | P4 | P4 | P4 | P4 | Alle 12 Indikationen |
+| metformin | P4 | P4 | P4 | P4 | All 12 indications |
 | insulin glargine | V P4 | V P4 | P4 | P2 | GDM, NAFLD |
 | sitagliptin | P4 | P4 | P4 | P4 | DKD, MetSyn |
 
-*V = approved, P1-P4 = hoechste investigational Phase*
+*V = approved, P1-P4 = highest investigational phase*
 
-### Pipeline Drugs (nur investigational)
+### Pipeline Drugs (investigational only)
 
-| Drug | MoA | Key Indications | Hoechste Phase |
+| Drug | MoA | Key Indications | Highest Phase |
 |------|-----|-----------------|----------------|
 | retatrutide | GLP-1/GIP/Glucagon Triple | T2DM, Obesity | Phase 3 |
 | survodutide | GLP-1/Glucagon Dual | T2DM, Obesity, NASH | Phase 3 |
@@ -97,10 +97,10 @@
 ### Companies by Type
 | Type | Count | Trials |
 |------|-------|--------|
-| Academic | 2.280 | 18.627 |
-| Biotech/Industry | 3.590 | 9.468 |
-| Big Pharma | 17 | 3.565 |
-| Government | 136 | 1.151 |
+| Academic | 2,280 | 18,627 |
+| Biotech/Industry | 3,590 | 9,468 |
+| Big Pharma | 17 | 3,565 |
+| Government | 136 | 1,151 |
 
 ### Top 20 Companies by Trial Count
 
@@ -148,47 +148,47 @@
 | Insulin (Rapid) | T1DM | Phase 1 | 2 | 84 |
 | Insulin (Rapid) | T2DM | Phase 4 | 2 | 78 |
 | Insulin (Rapid) | T2DM | Phase 3 | 2 | 76 |
-| Sulfonylharnstoff | T2DM | Phase 3 | 4 | 74 |
+| Sulfonylurea | T2DM | Phase 3 | 4 | 74 |
 | TZD (PPAR-gamma) | T2DM | Phase 3 | 2 | 74 |
-| Sulfonylharnstoff | T2DM | Phase 4 | 4 | 72 |
+| Sulfonylurea | T2DM | Phase 4 | 4 | 72 |
 | Biguanide | T2DM | Phase 2 | 1 | 69 |
 | TZD (PPAR-gamma) | T2DM | Phase 4 | 2 | 66 |
 
 ---
 
-## 6. Data Quality Issues & Empfehlungen
+## 6. Data Quality Issues & Recommendations
 
-### Bekannte Luecken
-1. **Trial-Indication Gap (23,8%):** Trials mit nur generischen Conditions ("Diabetes", "Diabetes Mellitus"). Loesung: Heuristische Zuordnung basierend auf Co-Conditions und Interventions.
-2. **ChEMBL-Luecken:** 5 Drugs ohne ChEMBL-ID (semaglutide, exenatide, sitagliptin, linagliptin, obeticholic acid). API-Suche lieferte kein exaktes Match. Manuell nachpflegen moeglich.
-3. **Patent-Daten:** Noch leer. Orange Book Download + Parsing in Phase 2.
-4. **UMLS Crosswalks:** Noch ausstehend (API-Key beantragt). RxNorm, MedDRA, SNOMED-Felder sind NULL.
+### Known Gaps
+1. **Trial-Indication Gap (23.8%):** Trials with only generic conditions ("Diabetes", "Diabetes Mellitus"). Solution: heuristic assignment based on co-conditions and interventions.
+2. **ChEMBL Gaps:** 5 drugs without a ChEMBL ID (semaglutide, exenatide, sitagliptin, linagliptin, obeticholic acid). The API search returned no exact match. These can be added manually.
+3. **Patent Data:** Still empty. Orange Book download + parsing in Phase 2.
+4. **UMLS Crosswalks:** Still pending (API key requested). RxNorm, MedDRA, SNOMED fields are NULL.
 
-### Datenqualitaet
-- **Trial-Daten:** Hohe Qualitaet. Alle Felder aus ClinicalTrials.gov vorhanden.
-- **Drug-Daten:** 26/43 Drugs mit ChEMBL ATC-Codes. Gute MoA/Target-Abdeckung.
-- **Approval-Daten:** 1.678 FDA Records fuer 21 Drugs. EU/EMA fehlt noch.
-- **Company-Daten:** 100% Trial-Coverage. Big Pharma korrekt normalisiert.
+### Data Quality
+- **Trial Data:** High quality. All fields from ClinicalTrials.gov are present.
+- **Drug Data:** 26/43 drugs with ChEMBL ATC codes. Good MoA/target coverage.
+- **Approval Data:** 1,678 FDA records for 21 drugs. EU/EMA still missing.
+- **Company Data:** 100% trial coverage. Big Pharma correctly normalized.
 
-### Empfehlungen fuer Phase 2
-1. Stale Trial Dashboard bauen (1.125 Trials identifiziert)
-2. Orange Book Patent-Daten laden
+### Recommendations for Phase 2
+1. Build Stale Trial Dashboard (1,125 trials identified)
+2. Load Orange Book patent data
 3. Competitive Density Heatmap (MoA x Indication)
 4. Pipeline Status Dashboard
-5. UMLS-Integration sobald Key da ist
+5. UMLS integration as soon as the key is available
 
 ---
 
-## 7. Dateien
+## 7. Files
 
-| Datei | Beschreibung |
+| File | Description |
 |-------|-------------|
-| `phase1_trial_indication_linking.py` | Aufgabe 1: Trial->Indication |
-| `phase1_drug_indication_linking.py` | Aufgabe 2: Drug->Indication |
-| `phase1_company_resolution.py` | Aufgabe 3: Company Resolution |
-| `phase1_completion_report.md` | Dieser Report |
+| `phase1_trial_indication_linking.py` | Task 1: Trial->Indication |
+| `phase1_drug_indication_linking.py` | Task 2: Drug->Indication |
+| `phase1_company_resolution.py` | Task 3: Company Resolution |
+| `phase1_completion_report.md` | This report |
 
 ---
 
-*Phase 1: Data Model & Entity Resolution - ABGESCHLOSSEN*
-*Naechster Schritt: Phase 2 - Pipeline Tracking & Competitive Intelligence*
+*Phase 1: Data Model & Entity Resolution - COMPLETE*
+*Next step: Phase 2 - Pipeline Tracking & Competitive Intelligence*

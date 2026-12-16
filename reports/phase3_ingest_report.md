@@ -1,22 +1,22 @@
 # Phase 3 Market & Safety Data Ingest Report
 
-## Zusammenfassung
+## Summary
 
-| Quelle | Drugs mit Daten | Records geladen | Zeitraum |
-|--------|----------------|-----------------|----------|
-| NHS OpenPrescribing | 30/43 | 1,632 Records | 2020-12-01 bis 2025-11-01 |
-| FDA FAERS | 32/43 | 800 AE + 2,141 Trend Records | 2001-04-01 bis 2025-10-01 |
-| CMS Medicare Part D | 31/43 | 391 Records | 2019–2023 |
+| Source | Drugs with data | Records loaded | Period |
+|--------|----------------|----------------|--------|
+| NHS OpenPrescribing | 30/43 | 1,632 records | 2020-12-01 to 2025-11-01 |
+| FDA FAERS | 32/43 | 800 AE + 2,141 trend records | 2001-04-01 to 2025-10-01 |
+| CMS Medicare Part D | 31/43 | 391 records | 2019–2023 |
 
 ---
 
 ## NHS OpenPrescribing
 
-**Drugs mit Daten (30):** acarbose, alogliptin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, gliclazide, glimepiride, glipizide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, nateglinide, obeticholic acid, pioglitazone, repaglinide, rosiglitazone, saxagliptin, semaglutide, sitagliptin, tirzepatide, vildagliptin
+**Drugs with data (30):** acarbose, alogliptin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, gliclazide, glimepiride, glipizide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, nateglinide, obeticholic acid, pioglitazone, repaglinide, rosiglitazone, saxagliptin, semaglutide, sitagliptin, tirzepatide, vildagliptin
 
-**Drugs ohne Daten (13):** bexagliflozin, cagrilintide, danuglipron, glyburide, insulin icodec, miglitol, orforglipron, pemvidutide, pramlintide, resmetirom, retatrutide, sotagliflozin, survodutide
+**Drugs without data (13):** bexagliflozin, cagrilintide, danuglipron, glyburide, insulin icodec, miglitol, orforglipron, pemvidutide, pramlintide, resmetirom, retatrutide, sotagliflozin, survodutide
 
-**Top 10 by Items (aktuellster Monat):**
+**Top 10 by Items (most recent month):**
 
 | Drug | Items | Cost (GBP) | Date |
 |------|-------|-----------|------|
@@ -35,11 +35,11 @@
 
 ## FDA FAERS
 
-**Drugs mit Daten (32):** acarbose, alogliptin, bexagliflozin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, glimepiride, glipizide, glyburide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, miglitol, nateglinide, pioglitazone, pramlintide, repaglinide, resmetirom, saxagliptin, semaglutide, sitagliptin, sotagliflozin, tirzepatide
+**Drugs with data (32):** acarbose, alogliptin, bexagliflozin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, glimepiride, glipizide, glyburide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, miglitol, nateglinide, pioglitazone, pramlintide, repaglinide, resmetirom, saxagliptin, semaglutide, sitagliptin, sotagliflozin, tirzepatide
 
-**Drugs ohne Daten (11):** cagrilintide, danuglipron, gliclazide, insulin icodec, obeticholic acid, orforglipron, pemvidutide, retatrutide, rosiglitazone, survodutide, vildagliptin
+**Drugs without data (11):** cagrilintide, danuglipron, gliclazide, insulin icodec, obeticholic acid, orforglipron, pemvidutide, retatrutide, rosiglitazone, survodutide, vildagliptin
 
-**Top 15 AEs gesamt:**
+**Top 15 AEs overall:**
 
 | Drug | Event Term | Total Count | Serious Count |
 |------|-----------|------------|--------------|
@@ -59,7 +59,7 @@
 | exenatide | BLOOD GLUCOSE INCREASED | 15,473 | 1,745 |
 | metformin | DIZZINESS | 15,449 | 9,783 |
 
-**Klassen-Signale (Top 15 MoA-Level AEs):**
+**Class signals (top 15 MoA-level AEs):**
 
 | MoA Class | Event Term | Class Total |
 |-----------|-----------|------------|
@@ -83,9 +83,9 @@
 
 ## CMS Medicare Part D
 
-**Drugs mit Daten (31):** acarbose, alogliptin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, glimepiride, glipizide, glyburide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, miglitol, nateglinide, obeticholic acid, pioglitazone, pramlintide, repaglinide, saxagliptin, semaglutide, sitagliptin, sotagliflozin, tirzepatide
+**Drugs with data (31):** acarbose, alogliptin, bromocriptine, canagliflozin, colesevelam, dapagliflozin, dulaglutide, empagliflozin, ertugliflozin, exenatide, glimepiride, glipizide, glyburide, insulin aspart, insulin degludec, insulin glargine, insulin lispro, linagliptin, liraglutide, metformin, miglitol, nateglinide, obeticholic acid, pioglitazone, pramlintide, repaglinide, saxagliptin, semaglutide, sitagliptin, sotagliflozin, tirzepatide
 
-**Drugs ohne Daten (12):** bexagliflozin, cagrilintide, danuglipron, gliclazide, insulin icodec, orforglipron, pemvidutide, resmetirom, retatrutide, rosiglitazone, survodutide, vildagliptin
+**Drugs without data (12):** bexagliflozin, cagrilintide, danuglipron, gliclazide, insulin icodec, orforglipron, pemvidutide, resmetirom, retatrutide, rosiglitazone, survodutide, vildagliptin
 
 **Top 10 by 2023 Spending:**
 
@@ -133,13 +133,13 @@
 
 | Drug | MoA Class | NHS | FAERS | CMS | NHS Latest | FAERS Total Reports |
 |------|-----------|-----|-------|-----|-----------|-------------------|
-| acarbose | Alpha-Glucosidase-Inhibitor | Yes | Yes | Yes | 2025-11-01 | 3,072 |
-| miglitol | Alpha-Glucosidase-Inhibitor | No | Yes | Yes | - | 687 |
+| acarbose | Alpha-Glucosidase Inhibitor | Yes | Yes | Yes | 2025-11-01 | 3,072 |
+| miglitol | Alpha-Glucosidase Inhibitor | No | Yes | Yes | - | 687 |
 | cagrilintide | Amylin Analogue | No | No | No | - | - |
 | pramlintide | Amylin Analogue | No | Yes | Yes | - | 162 |
 | metformin | Biguanide | Yes | Yes | Yes | 2025-11-01 | 386,126 |
 | colesevelam | Bile Acid Sequestrant | Yes | Yes | Yes | 2025-11-01 | 10,669 |
-| bromocriptine | Dopamin-Agonist (D2) | Yes | Yes | Yes | 2025-11-01 | 564 |
+| bromocriptine | Dopamine Agonist (D2) | Yes | Yes | Yes | 2025-11-01 | 564 |
 | alogliptin | DPP-4 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 2,281 |
 | linagliptin | DPP-4 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 21,212 |
 | saxagliptin | DPP-4 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 7,594 |
@@ -159,8 +159,8 @@
 | insulin lispro | Insulin (Rapid-acting) | Yes | Yes | Yes | 2025-11-01 | 135,447 |
 | insulin degludec | Insulin (Ultra-long-acting) | Yes | Yes | Yes | 2025-11-01 | 21,577 |
 | insulin icodec | Insulin (Weekly) | No | No | No | - | - |
-| nateglinide | Meglitinid | Yes | Yes | Yes | 2025-11-01 | 1,059 |
-| repaglinide | Meglitinid | Yes | Yes | Yes | 2025-11-01 | 6,463 |
+| nateglinide | Meglitinide | Yes | Yes | Yes | 2025-11-01 | 1,059 |
+| repaglinide | Meglitinide | Yes | Yes | Yes | 2025-11-01 | 6,463 |
 | danuglipron | Oral GLP-1 RA (Small Molecule) | No | No | No | - | - |
 | orforglipron | Oral GLP-1 RA (Small Molecule) | No | No | No | - | - |
 | sotagliflozin | SGLT1/SGLT2 Inhibitor | No | Yes | Yes | - | 469 |
@@ -169,10 +169,10 @@
 | dapagliflozin | SGLT2 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 46,361 |
 | empagliflozin | SGLT2 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 54,940 |
 | ertugliflozin | SGLT2 Inhibitor | Yes | Yes | Yes | 2025-11-01 | 1,081 |
-| gliclazide | Sulfonylharnstoff | Yes | No | No | 2025-11-01 | - |
-| glimepiride | Sulfonylharnstoff | Yes | Yes | Yes | 2025-11-01 | 33,332 |
-| glipizide | Sulfonylharnstoff | Yes | Yes | Yes | 2025-11-01 | 58,240 |
-| glyburide | Sulfonylharnstoff | No | Yes | Yes | - | 26,738 |
+| gliclazide | Sulfonylurea | Yes | No | No | 2025-11-01 | - |
+| glimepiride | Sulfonylurea | Yes | Yes | Yes | 2025-11-01 | 33,332 |
+| glipizide | Sulfonylurea | Yes | Yes | Yes | 2025-11-01 | 58,240 |
+| glyburide | Sulfonylurea | No | Yes | Yes | - | 26,738 |
 | pioglitazone | Thiazolidinedione (PPAR-gamma) | Yes | Yes | Yes | 2025-11-01 | 43,727 |
 | rosiglitazone | Thiazolidinedione (PPAR-gamma) | Yes | No | No | 2023-04-01 | - |
 | resmetirom | THR-beta Agonist | No | Yes | No | - | 1,821 |
@@ -181,18 +181,18 @@
 
 ---
 
-## Probleme & Empfehlungen
+## Issues & Recommendations
 
-### Bekannte Einschränkungen
-- **Pipeline-Drugs** (cagrilintide, danuglipron, insulin icodec, orforglipron, pemvidutide, retatrutide, survodutide) haben erwartungsgemäß keine Markt-/Sicherheitsdaten — sie sind noch nicht zugelassen
-- **Gliclazide** ist in den USA nicht zugelassen, daher keine FAERS/CMS-Daten
-- **Vildagliptin** ist in den USA nicht zugelassen (nur EU), daher keine FAERS/CMS-Daten
-- **Rosiglitazone** wurde vom Markt genommen, daher keine aktuellen CMS-Daten
-- **Bexagliflozin** ist neu zugelassen (2023), daher eingeschränkte CMS-Daten
-- **Resmetirom** ist neu zugelassen (2024), daher noch keine CMS-Daten
+### Known Limitations
+- **Pipeline drugs** (cagrilintide, danuglipron, insulin icodec, orforglipron, pemvidutide, retatrutide, survodutide) have no market or safety data, as expected, because they are not yet approved
+- **Gliclazide** is not approved in the US, so there is no FAERS/CMS data
+- **Vildagliptin** is not approved in the US (EU only), so there is no FAERS/CMS data
+- **Rosiglitazone** was withdrawn from the market, so there is no recent CMS data
+- **Bexagliflozin** was approved recently (2023), so CMS data is limited
+- **Resmetirom** was approved recently (2024), so there is no CMS data yet
 
-### Empfehlungen für Dashboard-Integration
-1. **Neuer Tab: Market Data** — UK/US Spending-Trends, Cost-per-Unit Vergleich, Beneficiary-Trends
-2. **Neuer Tab: Safety Profile** — AE Heatmap, Serious/Non-Serious Ratio, Quarterly Trends
-3. **Drug Deep Dive erweitern** — Market + Safety Daten pro Drug hinzufügen
-4. **ML Feature Engineering** — Missing Data als Signal nutzen (kein Marktdata = Pipeline-Drug)
+### Recommendations for Dashboard Integration
+1. **New tab: Market Data** — UK/US spending trends, cost-per-unit comparison, beneficiary trends
+2. **New tab: Safety Profile** — AE heatmap, serious/non-serious ratio, quarterly trends
+3. **Extend Drug Deep Dive** — add market and safety data per drug
+4. **ML feature engineering** — use missing data as a signal (no market data = pipeline drug)

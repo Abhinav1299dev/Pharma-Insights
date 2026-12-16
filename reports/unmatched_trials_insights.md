@@ -1,112 +1,112 @@
-# Trial-Indication Linking: Insights zu nicht gemappten Trials
-**Datum:** 2026-02-09
-**Kontext:** 7.805 von 32.811 Trials (23,8%) haben keine Indication-Zuordnung
+# Trial-Indication Linking: Insights on Unmapped Trials
+**Date:** 2026-02-09
+**Context:** 7,805 of 32,811 trials (23.8%) have no indication assignment
 
 ---
 
-## 1. Zusammenfassung
+## 1. Summary
 
-| Metrik | Wert |
+| Metric | Value |
 |--------|------|
-| Trials ohne Indication-Link | 7.805 (23,8%) |
-| Unique unmatched Condition-Strings | 6.840 |
-| Davon "generisches Diabetes" (ohne Type) | 1.078 Trials |
+| Trials without an indication link | 7,805 (23.8%) |
+| Unique unmatched condition strings | 6,840 |
+| Of which "generic diabetes" (without type) | 1,078 trials |
 
 ---
 
-## 2. Warum sind diese Trials nicht gemappt?
+## 2. Why Are These Trials Not Mapped?
 
-### Kategorie A: "Generisches Diabetes" (1.819 Condition-Nennungen)
-**Das groesste Mapping-Problem.** Viele Trials listen nur:
+### Category A: "Generic Diabetes" (1,819 condition mentions)
+**The biggest mapping problem.** Many trials list only:
 - "Diabetes Mellitus" (503x)
 - "Diabetes" (379x)
-- "Type2 Diabetes Mellitus" (53x) - Schreibvariante ohne Leerzeichen
+- "Type2 Diabetes Mellitus" (53x) - spelling variant without a space
 - "Diabetes Mellitus, Non-Insulin-Dependent" (52x)
-- "T2DM (Type 2 Diabetes Mellitus)" (36x) - Klammer-Format
+- "T2DM (Type 2 Diabetes Mellitus)" (36x) - parenthetical format
 - "Type2diabetes" (35x)
 - "Type1 Diabetes Mellitus" (43x)
 
-**Empfehlung:** Diese koennten mit einer zweiten Matching-Runde aufgeloest werden:
-- "Diabetes Mellitus" / "Diabetes" ohne Type -> Heuristik: Wenn Interventions GLP-1, SGLT2, DPP-4 oder Metformin enthalten -> T2DM
-- Varianten wie "Type2diabetes", "T2DM (...)" -> Synonyme erweitern
-- Geschaetzter Coverage-Gewinn: +5-8 Prozentpunkte
+**Recommendation:** These could be resolved with a second matching round:
+- "Diabetes Mellitus" / "Diabetes" without type -> Heuristic: if interventions include GLP-1, SGLT2, DPP-4 or Metformin -> T2DM
+- Variants such as "Type2diabetes", "T2DM (...)" -> extend synonyms
+- Estimated coverage gain: +5-8 percentage points
 
-### Kategorie B: Co-Morbidity/Co-Condition Trials (irrelevant fuer Scope)
-Trials die in unserer DB sind weil sie z.B. "Obesity" als sekundaere Condition hatten, aber deren primaere Indication ausserhalb unseres Scope liegt:
+### Category B: Co-Morbidity/Co-Condition Trials (irrelevant to scope)
+Trials that are in our DB because, for example, they had "Obesity" as a secondary condition, but whose primary indication falls outside our scope:
 
-| Cluster | Vorkommen | Beispiele |
+| Cluster | Occurrences | Examples |
 |---------|-----------|-----------|
-| **Cancer/Onkologie** | 2.094 | Breast Cancer, Colorectal Cancer, Leukemia, Multiple Myeloma |
-| **Kardiovaskulaer** | 873 | Hypertension, Heart Failure, Coronary Artery Disease, Stroke |
-| **Infektionskrankheiten** | 650 | HIV/AIDS, Hepatitis, COVID-19 |
+| **Cancer/Oncology** | 2,094 | Breast Cancer, Colorectal Cancer, Leukemia, Multiple Myeloma |
+| **Cardiovascular** | 873 | Hypertension, Heart Failure, Coronary Artery Disease, Stroke |
+| **Infectious Diseases** | 650 | HIV/AIDS, Hepatitis, COVID-19 |
 | **Lifestyle/Behavioral** | 511 | Exercise, Physical Activity, Diet, Nutrition |
 | **Weight/Body Comp** | 476 | Weight Loss, BMI, Adiposity, Sarcopenia |
-| **Leber (nicht-NAFLD)** | 425 | Cirrhosis, Hepatitis C, Liver Transplant |
-| **Endokrin** | 389 | PCOS (214x!), Thyroid, Growth Hormone |
-| **Niere** | 375 | CKD, Dialysis, Renal Failure |
+| **Liver (non-NAFLD)** | 425 | Cirrhosis, Hepatitis C, Liver Transplant |
+| **Endocrine** | 389 | PCOS (214x!), Thyroid, Growth Hormone |
+| **Kidney** | 375 | CKD, Dialysis, Renal Failure |
 | **Mental Health** | 246 | Depression, Schizophrenia, Bipolar |
-| **Dyslipidaemie** | 233 | Hyperlipidemia, Hypercholesterolemia |
-| **Autoimmun** | 232 | Rheumatoid Arthritis, Lupus |
-| **Chirurgisch** | 230 | Bariatric Surgery, Transplant |
+| **Dyslipidemia** | 233 | Hyperlipidemia, Hypercholesterolemia |
+| **Autoimmune** | 232 | Rheumatoid Arthritis, Lupus |
+| **Surgical** | 230 | Bariatric Surgery, Transplant |
 
-**Empfehlung:** Diese Trials sind KORREKT nicht zugeordnet. Sie gehoeren nicht zu unseren 12 Kern-Indikationen. Fuer Phase 2 koennte ein "Co-Condition Tag" eingefuehrt werden.
+**Recommendation:** These trials are CORRECTLY left unassigned. They do not belong to our 12 core indications. A "Co-Condition Tag" could be introduced for Phase 2.
 
-### Kategorie C: Seltene Erkrankungen mit Metabolischer Komponente
-Ueberraschend viele Trials zu seltenen Erkrankungen:
-- Prader-Willi Syndrome (101x) - hat Adipositas-Komponente
-- Celiac Disease (231x) - Autoimmun, T1DM-Assoziation
-- Lynch Syndrome (95x) - Krebs-Praedisposition
+### Category C: Rare Diseases with a Metabolic Component
+A surprising number of trials on rare diseases:
+- Prader-Willi Syndrome (101x) - has an obesity component
+- Celiac Disease (231x) - autoimmune, T1DM association
+- Lynch Syndrome (95x) - cancer predisposition
 - Congenital Adrenal Hyperplasia (62x)
-- Lipodystrophy (40x) - metabolisch relevant
+- Lipodystrophy (40x) - metabolically relevant
 - Fanconi Anemia (70x)
 
-**Empfehlung:** Prader-Willi und Lipodystrophy koennten als Sub-Indikationen zu "Obesity" bzw. "Metabolic Syndrome" gemappt werden.
+**Recommendation:** Prader-Willi and Lipodystrophy could be mapped as sub-indications of "Obesity" and "Metabolic Syndrome", respectively.
 
-### Kategorie D: Healthy Volunteers / Quality of Life
+### Category D: Healthy Volunteers / Quality of Life
 - "Healthy" / "Healthy Volunteers" / "Healthy Participants" (180x)
 - "Quality of Life" (27x)
-- Phase-1-Studien mit gesunden Probanden
+- Phase 1 studies with healthy subjects
 
-**Empfehlung:** Kein Mapping noetig. Diese Trials testen Pharmakokinetik bei Gesunden.
+**Recommendation:** No mapping needed. These trials test pharmacokinetics in healthy individuals.
 
 ---
 
-## 3. Phase-Verteilung der ungemappten Trials
+## 3. Phase Distribution of Unmapped Trials
 
-| Phase | Count | Anteil |
+| Phase | Count | Share |
 |-------|-------|--------|
-| N/A (observational etc.) | 5.055 | 64,8% |
-| Phase 2 | 717 | 9,2% |
-| Phase 4 | 604 | 7,7% |
-| Phase 3 | 500 | 6,4% |
-| Phase 1 | 486 | 6,2% |
-| Phase 1/2 | 243 | 3,1% |
-| Phase 2/3 | 118 | 1,5% |
-| Early Phase 1 | 82 | 1,1% |
+| N/A (observational etc.) | 5,055 | 64.8% |
+| Phase 2 | 717 | 9.2% |
+| Phase 4 | 604 | 7.7% |
+| Phase 3 | 500 | 6.4% |
+| Phase 1 | 486 | 6.2% |
+| Phase 1/2 | 243 | 3.1% |
+| Phase 2/3 | 118 | 1.5% |
+| Early Phase 1 | 82 | 1.1% |
 
-**Insight:** 64,8% sind observational/N/A - also Beobachtungsstudien, nicht interventionell. Fuer die Predictive Models (Phase 3 des Projekts) sind hauptsaechlich interventionelle Phase-2/3-Trials relevant, und davon fehlen nur ~1.200.
+**Insight:** 64.8% are observational/N/A, i.e. observational studies rather than interventional ones. For the predictive models (Phase 3 of the project), mainly interventional Phase 2/3 trials are relevant, and only ~1,200 of those are missing.
 
 ---
 
-## 4. Status-Verteilung der ungemappten Trials
+## 4. Status Distribution of Unmapped Trials
 
 | Status | Count |
 |--------|-------|
-| completed | 4.623 (59,2%) |
-| unknown | 1.088 (13,9%) |
-| recruiting | 788 (10,1%) |
-| terminated | 429 (5,5%) |
-| not_yet_recruiting | 326 (4,2%) |
-| active_not_recruiting | 232 (3,0%) |
-| withdrawn | 211 (2,7%) |
+| completed | 4,623 (59.2%) |
+| unknown | 1,088 (13.9%) |
+| recruiting | 788 (10.1%) |
+| terminated | 429 (5.5%) |
+| not_yet_recruiting | 326 (4.2%) |
+| active_not_recruiting | 232 (3.0%) |
+| withdrawn | 211 (2.7%) |
 
-**Insight:** Ueber 59% sind bereits abgeschlossen. Der "Verlust" an aktuell relevanten, laufenden Trials ist gering.
+**Insight:** Over 59% are already completed. The "loss" of currently relevant, ongoing trials is small.
 
 ---
 
-## 5. Quick-Win Mapping-Erweiterungen
+## 5. Quick-Win Mapping Extensions
 
-Falls gewuenscht, koennten diese Synonyme noch hinzugefuegt werden:
+If desired, the following synonyms could also be added:
 
 ```python
 ADDITIONAL_SYNONYMS = {
@@ -116,8 +116,8 @@ ADDITIONAL_SYNONYMS = {
         "T2DM (Type 2 Diabetes Mellitus)",  # 36x
         "Type2diabetes",                 # 35x
         "Type 2 Diabetes Treated With Insulin",  # 33x
-        "Non-alcoholic Fatty Liver Disease (NAFLD)",  # wird separat gemappt
-        "Diabetes Mellitus (DM)",        # diverse
+        "Non-alcoholic Fatty Liver Disease (NAFLD)",  # mapped separately
+        "Diabetes Mellitus (DM)",        # various
     ],
     "Type 1 Diabetes Mellitus": [
         "Type1 Diabetes Mellitus",       # 43x
@@ -132,25 +132,25 @@ ADDITIONAL_SYNONYMS = {
 }
 ```
 
-**Geschaetzter Gewinn:** +250-350 Trials (ca. +1% Coverage)
+**Estimated gain:** +250-350 trials (approx. +1% coverage)
 
 ---
 
-## 6. Fazit
+## 6. Conclusion
 
-Die **76,2% Coverage** sind fuer unseren Zweck **gut**. Die fehlenden 23,8% bestehen hauptsaechlich aus:
-1. **Co-Morbidity-Trials** (Kardio, Onko, Infektio) die ausserhalb unseres Scope liegen (~60% der Luecke)
-2. **Generisches "Diabetes"** ohne Type-Spezifikation (~15% der Luecke)
-3. **Seltene Erkrankungen** mit metabolischer Assoziation (~10%)
-4. **Healthy Volunteer / PK-Studien** (~5%)
-5. **Schreibvarianten** die unsere Synonyme knapp verfehlen (~10%)
+The **76.2% coverage** is **good** for our purposes. The missing 23.8% consists mainly of:
+1. **Co-morbidity trials** (cardiology, oncology, infectious disease) that fall outside our scope (~60% of the gap)
+2. **Generic "Diabetes"** without a type specification (~15% of the gap)
+3. **Rare diseases** with a metabolic association (~10%)
+4. **Healthy volunteer / PK studies** (~5%)
+5. **Spelling variants** that narrowly miss our synonyms (~10%)
 
-Fuer die Predictive Models (Phase 3) ist das kein Blocker - die relevanten interventionellen Phase-2/3-Trials sind zu >85% gemappt.
+For the predictive models (Phase 3), this is not a blocker: the relevant interventional Phase 2/3 trials are >85% mapped.
 
 ---
 
-## 7. Begleitdatei
+## 7. Companion File
 
-`unmatched_trials_2000_examples.csv` enthaelt die 2.000 groessten ungemappten Trials (sortiert nach Enrollment), mit allen relevanten Feldern fuer manuelle Inspektion.
+`unmatched_trials_2000_examples.csv` contains the 2,000 largest unmapped trials (sorted by enrollment), with all relevant fields for manual inspection.
 
-Spalten: nct_id, title, raw_conditions, phase, overall_status, lead_sponsor, enrollment, study_type, start_date, has_results
+Columns: nct_id, title, raw_conditions, phase, overall_status, lead_sponsor, enrollment, study_type, start_date, has_results
