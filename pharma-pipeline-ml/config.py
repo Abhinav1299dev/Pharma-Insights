@@ -2,13 +2,15 @@
 import os
 
 # --- DB ---
+# Set AZURE_SQL_CONN_STR to a full ODBC connection string, or set AZURE_SQL_SERVER,
+# AZURE_SQL_DATABASE, AZURE_SQL_USER and AZURE_SQL_PASSWORD individually.
 DB_CONN_STR = os.environ.get(
     "AZURE_SQL_CONN_STR",
     "Driver={ODBC Driver 17 for SQL Server};"
-    "Server=tcp:pharma-pipeline-sql.database.windows.net,1433;"
-    "Database=pharma_pipeline_db;"
-    "Uid=pharmaadmin;"
-    "Pwd={SET_AZURE_SQL_CONN_STR_ENV_VAR};"
+    f"Server=tcp:{os.environ.get('AZURE_SQL_SERVER', 'your-server.database.windows.net')},1433;"
+    f"Database={os.environ.get('AZURE_SQL_DATABASE', 'pharma_pipeline_db')};"
+    f"Uid={os.environ.get('AZURE_SQL_USER', 'your-username')};"
+    f"Pwd={{{os.environ.get('AZURE_SQL_PASSWORD', 'your-password')}}};"
     "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=120;"
 )
 
