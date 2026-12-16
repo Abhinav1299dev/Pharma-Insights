@@ -1,0 +1,7 @@
+# Lenient lint gate used in CI: syntax errors and undefined names only.
+# The broader pyflakes rules (unused imports, f-strings without placeholders)
+# still report findings in the pipeline scripts and are not enforced yet.
+target-version = "py311"
+
+[lint]
+select = ["E9", "F63", "F7", "F82"]

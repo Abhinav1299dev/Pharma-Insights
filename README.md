@@ -1,5 +1,6 @@
 # Pharma Insights – Healthcare Analytics Platform
 
+[![CI](https://github.com/Abhinav1299dev/Pharma-Insights/actions/workflows/ci.yml/badge.svg)](https://github.com/Abhinav1299dev/Pharma-Insights/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-warehouse-4169E1?logo=postgresql&logoColor=white)
 ![Parquet](https://img.shields.io/badge/Apache%20Parquet-storage-50ABF1?logo=apache&logoColor=white)
@@ -61,15 +62,27 @@ The platform processes healthcare data through a modular, high-responsiveness pi
 
 ```text
 0. Schema          deploy_schema.py           → local PostgreSQL tables
-1. Ingestion       1_ingestion/               → ClinicalTrials.gov, ChEMBL, OpenFDA
-2. Enrichment      2_enrichment/              → RxNorm, trial design features
+1. Ingestion       1_ingestion/               → seed trial data, ChEMBL, openFDA
+2. Enrichment      2_enrichment/              → RxNorm/UMLS, ClinicalTrials.gov v2 trial design
 3. Linking         3_linking/                 → Company resolution and drug-indication mapping
 4. Patent & LOE    4_patent_loe/              → Orange Book, Purple Book, and exclusivity logic
-5. Safety          5_safety/                  → FDA FAERS adverse event ingestion
-6. Pricing         6_pricing/                 → CMS and NHS pricing inputs
+5. Safety          5_safety/                  → openFDA FAERS adverse event ingestion
+6. Pricing         6_pricing/                 → CMS Medicare Part D and NHS OpenPrescribing
 7. ML              pharma-pipeline-ml/        → feature engineering and model training
 8. Dashboard       pharma-pipeline-dashboard/ → Streamlit analytics application
 ```
+
+### Database Migration Status
+
+The project is moving from SQL Server to a local PostgreSQL warehouse, and the migration is not complete yet:
+
+| Uses PostgreSQL (`db_config.get_db_engine`) | Still uses SQL Server (pyodbc + T-SQL) |
+|---------------------------------------------|----------------------------------------|
+| `deploy_schema.py`, `1_ingestion/`, the Streamlit dashboard | `2_enrichment/`, `3_linking/`, `4_patent_loe/`, `5_safety/`, `6_pricing/`, `coverage_quickwins.py`, `pharma-pipeline-ml/` |
+
+The SQL Server scripts read their ODBC connection string from the `AZURE_SQL_CONN_STR` environment variable (see [.env.example](.env.example)).
+
+The dashboard's Patent & LOE, Safety, Market Intelligence and ML Predictions pages read tables (`loe_summary`, `ob_patents`, `adverse_events`, `spending_us`, `prescriptions_uk`, `ml_predictions`, ...) that only the SQL Server scripts create, so on a PostgreSQL-only setup those pages have no data until the scripts are ported.
 
 ### Local Execution Flow
 
@@ -82,7 +95,7 @@ If you prefer Docker, start a local Postgres container instead:
 docker run -d --name pharma_insights_postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=pharma_insights_db -p 5432:5432 postgres:15
 ```
 
-Then create the database manually if needed:
+Or, with a native PostgreSQL install, start the service and create the database:
 
 ```bash
 sudo systemctl start postgresql
@@ -108,7 +121,7 @@ python deploy_schema.py
 ```
 
 #### 3. Pipeline Extraction Execution
-Run the ingestion workflow to load data into the local warehouse and Parquet-backed cache layer:
+Seed the warehouse and the Parquet cache (`data_lake/clinical_trials_raw.parquet`). This script generates 150 synthetic, reproducible trial records (fixed random seed) rather than calling the ClinicalTrials.gov API:
 
 ```bash
 python 1_ingestion/ingest_clinicaltrials.py
@@ -135,9 +148,12 @@ Pharma-Insights/
 ├── 6_pricing/                    # Phase 6: pricing and market signals
 ├── pharma-pipeline-ml/           # Phase 7: feature engineering and ML training
 ├── pharma-pipeline-dashboard/    # Phase 8: Streamlit dashboard application
+├── data_lake/                    # Parquet cache written by the seed script
 ├── reports/                      # Generated analyses and status documentation
+├── tests/                        # Offline pytest suite (no database or API keys needed)
 ├── deploy_schema.py              # Creates the local PostgreSQL schema
 ├── db_config.py                  # Central database connection settings
+├── requirements-dev.txt          # Test and lint dependencies
 └── schema_stats.sql              # Database overview queries
 ```
 
@@ -159,11 +175,14 @@ cd Pharma-Insights
 python -m venv .venv
 source .venv/bin/activate
 pip install -r pharma-pipeline-dashboard/requirements.txt
+pip install requests pyarrow   # used by the ingestion scripts
 ```
+
+The SQL Server based scripts additionally need `pyodbc` and an ODBC driver; the ML scripts have their own [requirements file](pharma-pipeline-ml/requirements.txt).
 
 ### Configuration
 
-Update the local database credentials in [db_config.py](db_config.py) to match your PostgreSQL setup before running the schema deployment.
+[db_config.py](db_config.py) reads the PostgreSQL connection from the `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` and `DB_NAME` environment variables and falls back to the local defaults shown in [.env.example](.env.example). The variables are read from the shell environment; export them before running the scripts.
 
 ### Run the Pipeline
 
@@ -174,21 +193,35 @@ python 1_ingestion/ingest_clinicaltrials.py
 
 ---
 
+## Tests
+
+The test suite runs offline: it needs no database and no API keys. HTTP calls are replaced with fakes, and the schema and seed-data tests use a temporary SQLite database.
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests cover date parsing for FDA and Orange Book sources, ChEMBL and openFDA lookups, biologic exclusivity dates, sponsor-name normalisation and resolution, condition-to-indication matching, CMS and NHS pricing parsing, FAERS quarterly aggregation and retry handling, ClinicalTrials.gov design-field extraction, and the warehouse schema. GitHub Actions runs `ruff check .` and `pytest` on pushes to `main` and on pull requests.
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
 | Database | Local PostgreSQL |
-| Data Engineering | Python, SQLAlchemy, psycopg2 |
+| Data Engineering | Python, pandas, SQLAlchemy, psycopg2, pyodbc |
 | Storage | Apache Parquet |
 | Dashboard | Streamlit, Plotly |
-| ML | Scikit-learn, XGBoost |
+| ML | scikit-learn, XGBoost, MLflow |
+| Testing | pytest, ruff, GitHub Actions |
 
 ---
 
 ## License
 
-This project is intended for research, portfolio, and educational use.
+Released under the MIT License; see [LICENSE](LICENSE). Intended for research, portfolio, and educational use.
 
 ---
 
