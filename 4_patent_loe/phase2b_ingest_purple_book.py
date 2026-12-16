@@ -47,8 +47,14 @@ def find_original_approval(submissions):
 
 
 def add_years(d, years):
-    """Shift a date by whole calendar years (same month and day)."""
-    return d.replace(year=d.year + years)
+    """Shift a date by whole calendar years (same month and day).
+
+    29 February maps to 28 February when the target year is not a leap year.
+    """
+    try:
+        return d.replace(year=d.year + years)
+    except ValueError:
+        return d.replace(year=d.year + years, day=28)
 
 
 def get_fda_data(brand):

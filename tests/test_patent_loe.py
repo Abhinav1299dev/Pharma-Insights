@@ -91,3 +91,9 @@ def test_bpcia_exclusivity_dates_from_first_licensure():
     assert purple.add_years(approved, purple.BPCIA_DATA_EXCLUSIVITY_YEARS) == date(2018, 9, 18)
     # Leap-day approvals land on a leap day again for 4- and 12-year offsets.
     assert purple.add_years(date(2016, 2, 29), purple.BPCIA_YEARS) == date(2028, 2, 29)
+
+
+def test_add_years_moves_leap_day_to_28_february_in_common_years():
+    assert purple.add_years(date(2016, 2, 29), 1) == date(2017, 2, 28)
+    # 2100 is not a leap year even though it is divisible by 4.
+    assert purple.add_years(date(2096, 2, 29), purple.BPCIA_DATA_EXCLUSIVITY_YEARS) == date(2100, 2, 28)
