@@ -44,8 +44,7 @@ desktop.ini
 logs/
 *.log
 
-# ── Claude/AI internal ──
-CLAUDE_PROJECT_INFO.md
+# ── Local notes ──
 plan.md
 
 # ── Misc ──
