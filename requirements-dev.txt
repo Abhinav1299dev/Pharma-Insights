@@ -1,0 +1,9 @@
+# Lean dependency set for the offline test suite (tests/) and CI.
+# The pipeline scripts, dashboard and ML code have their own requirements.
+pandas>=2.0
+numpy>=1.26
+pyarrow>=14.0
+SQLAlchemy>=2.0
+requests>=2.31
+pytest>=8.0
+ruff>=0.6
