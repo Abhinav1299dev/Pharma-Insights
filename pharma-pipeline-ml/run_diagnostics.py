@@ -22,7 +22,7 @@ from config import DB_CONN_STR, PHASE_NUMERIC, MODEL_DIR, ARTIFACT_DIR
 warnings.filterwarnings("ignore")
 
 # ===================================================================
-# DB CONNECTION
+# DB connection
 # ===================================================================
 def connect_db():
     for attempt in range(5):
@@ -48,13 +48,13 @@ conn = connect_db()
 print("Connected to Azure SQL\n")
 
 # ===================================================================
-# DIAGNOSE 1: TARGET-VERTEILUNG (Class Balance)
+# Diagnosis 1: target distribution (class balance)
 # ===================================================================
 print("=" * 70)
-print("DIAGNOSE 1: TARGET-VERTEILUNG (Class Balance)")
+print("DIAGNOSIS 1: TARGET DISTRIBUTION (class balance)")
 print("=" * 70)
 
-# 1a: Gesamte Target-Verteilung pro Phase
+# 1a: Overall target distribution per phase
 d1a = read_sql("""
     SELECT
         current_phase,
@@ -65,7 +65,7 @@ d1a = read_sql("""
     GROUP BY current_phase, phase_transition_success
     ORDER BY current_phase, phase_transition_success
 """, conn)
-print("\n1a) Target-Verteilung pro Phase:")
+print("\n1a) Target distribution per phase:")
 print(d1a.to_string(index=False))
 
 # Compute success rates per phase group
@@ -91,24 +91,24 @@ print("\n  Expected (Hay 2014): P1->2: 60-65%, P2->3: 25-35%, P3->App: 50-60%")
 # 1b: Drug sources
 d1b = read_sql("""
     SELECT
-        CASE WHEN d.moa_class IS NULL THEN 'Nachtrag 3 (neu, ohne MoA)'
-             ELSE 'Original (mit MoA)'
+        CASE WHEN d.moa_class IS NULL THEN 'Supplementary batch 3 (new, no MoA)'
+             ELSE 'Original (with MoA)'
         END as drug_source,
         COUNT(DISTINCT d.drug_id) as drug_count,
         COUNT(DISTINCT dt.trial_id) as trial_count
     FROM drugs d
     LEFT JOIN drug_trials dt ON d.drug_id = dt.drug_id
-    GROUP BY CASE WHEN d.moa_class IS NULL THEN 'Nachtrag 3 (neu, ohne MoA)'
-                  ELSE 'Original (mit MoA)' END
+    GROUP BY CASE WHEN d.moa_class IS NULL THEN 'Supplementary batch 3 (new, no MoA)'
+                  ELSE 'Original (with MoA)' END
 """, conn)
-print("\n1b) Drug-Quellen:")
+print("\n1b) Drug sources:")
 print(d1b.to_string(index=False))
 
 # 1c: Target per source
 try:
     d1c = read_sql("""
         SELECT
-            CASE WHEN d.moa_class IS NULL THEN 'Nachtrag 3' ELSE 'Original' END as source,
+            CASE WHEN d.moa_class IS NULL THEN 'Supplementary batch 3' ELSE 'Original' END as source,
             mf.current_phase,
             mf.phase_transition_success as target,
             COUNT(*) as cnt
@@ -116,14 +116,14 @@ try:
         JOIN drugs d ON mf.drug_id = d.drug_id
         WHERE mf.phase_transition_success IS NOT NULL
         GROUP BY
-            CASE WHEN d.moa_class IS NULL THEN 'Nachtrag 3' ELSE 'Original' END,
+            CASE WHEN d.moa_class IS NULL THEN 'Supplementary batch 3' ELSE 'Original' END,
             mf.current_phase, mf.phase_transition_success
         ORDER BY source, mf.current_phase, mf.phase_transition_success
     """, conn)
-    print("\n1c) Target pro Drug-Quelle:")
+    print("\n1c) Target per drug source:")
     print(d1c.to_string(index=False))
 except Exception as e:
-    print(f"\n1c) Fehler: {e}")
+    print(f"\n1c) Error: {e}")
     d1c = pd.DataFrame()
 
 report_sections["diagnose_1"] = {
@@ -133,14 +133,14 @@ report_sections["diagnose_1"] = {
 
 
 # ===================================================================
-# DIAGNOSE 2: DATA LEAKAGE -- Feature-Analyse
+# Diagnosis 2: data leakage -- feature analysis
 # ===================================================================
 print("\n" + "=" * 70)
-print("DIAGNOSE 2: DATA LEAKAGE -- Feature-Analyse")
+print("DIAGNOSIS 2: DATA LEAKAGE -- feature analysis")
 print("=" * 70)
 
-# 2a: Feature Importance aus DB
-print("\n2a) Feature Importance aus DB (ml_feature_importance):")
+# 2a: Feature importance from the DB
+print("\n2a) Feature importance from DB (ml_feature_importance):")
 try:
     d2a = read_sql("""
         SELECT
@@ -163,19 +163,19 @@ try:
             for _, row in sub.iterrows():
                 print(f"    {int(row['importance_rank']):2d}. {row['feature_name']:45s} SHAP={row['mean_abs_shap']:.4f} ({row['direction']})")
     else:
-        print("  (Keine Feature Importance in DB -- SHAP fehlgeschlagen)")
+        print("  (No feature importance in DB -- SHAP failed)")
 except Exception as e:
-    print(f"  DB-Abfrage fehlgeschlagen: {e}")
+    print(f"  DB query failed: {e}")
     d2a = pd.DataFrame()
 
-# 2a-alt: Lade Joblib-Modelle fuer Feature Importance
-print("\n2a-alt) Feature Importance aus Joblib-Modellen:")
+# 2a-alt: Load joblib models for feature importance
+print("\n2a-alt) Feature importance from joblib models:")
 feature_cols = None
 try:
     feature_cols = joblib.load(f'{MODEL_DIR}/feature_columns.joblib')
     print(f"  Feature columns loaded: {len(feature_cols)} features")
 except Exception as e:
-    print(f"  Fehler beim Laden: {e}")
+    print(f"  Error while loading: {e}")
 
 model_importance = {}
 for transition in ['Phase_I_to_II', 'Phase_II_to_III', 'Phase_III_to_Approval', 'Combined_All_Phases']:
@@ -195,8 +195,8 @@ for transition in ['Phase_I_to_II', 'Phase_II_to_III', 'Phase_III_to_Approval', 
         print(f"  Error loading {transition}: {e}")
 
 
-# 2b: Leakage-Suspects pruefen
-print("\n2b) Leakage-Suspect Check:")
+# 2b: Check leakage suspects
+print("\n2b) Leakage suspect check:")
 LEAKAGE_SUSPECTS = [
     'has_results', 'overall_status', 'why_stopped',
     'completion_date', 'primary_completion_date', 'last_update_date',
@@ -216,13 +216,13 @@ if feature_cols:
         else:
             print(f"  OK: '{suspect}' not in features")
 else:
-    print("  (Feature-Liste nicht verfuegbar)")
+    print("  (Feature list not available)")
 
 
-# 2c: Feature-Werte fuer Success vs. Failure vergleichen
-print("\n2c) Feature-Werte Success vs. Failure:")
+# 2c: Compare feature values for success vs. failure
+print("\n2c) Feature values, success vs. failure:")
 
-# Lade alle Features mit Target
+# Load all features with the target
 df_all = read_sql("""
     SELECT * FROM ml_features_trial
     WHERE phase_transition_success IS NOT NULL
@@ -270,13 +270,13 @@ report_sections["diagnose_2"] = {
 
 
 # ===================================================================
-# DIAGNOSE 3: TEMPORAL LEAKAGE -- CV-Split-Analyse
+# Diagnosis 3: temporal leakage -- CV split analysis
 # ===================================================================
 print("\n" + "=" * 70)
-print("DIAGNOSE 3: TEMPORAL LEAKAGE -- CV-Split-Analyse")
+print("DIAGNOSIS 3: TEMPORAL LEAKAGE -- CV split analysis")
 print("=" * 70)
 
-# Lade Features mit Start-Datum
+# Load features with start date
 df_temporal = read_sql("""
     SELECT mf.*, t.start_date, t.completion_date
     FROM ml_features_trial mf
@@ -288,12 +288,12 @@ df_temporal = read_sql("""
 df_temporal["start_date"] = pd.to_datetime(df_temporal["start_date"], errors="coerce")
 df_temporal["completion_date"] = pd.to_datetime(df_temporal["completion_date"], errors="coerce")
 
-print(f"\nZeitraum: {df_temporal['start_date'].min()} bis {df_temporal['start_date'].max()}")
+print(f"\nPeriod: {df_temporal['start_date'].min()} to {df_temporal['start_date'].max()}")
 print(f"Median Start: {df_temporal['start_date'].median()}")
 print(f"NaT start_date: {df_temporal['start_date'].isna().sum()}")
 
-# Pruefe: Drug-Level Features - ist drug_num_total_trials temporal oder global?
-print("\n3a) Temporal-Check fuer Drug-Level Features:")
+# Check: drug-level features - is drug_num_total_trials temporal or global?
+print("\n3a) Temporal check for drug-level features:")
 temporal_checks = []
 for col in ['feat_drug_num_total_trials', 'feat_drug_num_prior_approvals',
             'feat_drug_prior_approval', 'feat_drug_trial_rank',
@@ -322,7 +322,7 @@ for col in ['feat_drug_num_total_trials', 'feat_drug_num_prior_approvals',
             })
 
 # 3b: Drug overlap between train/test
-print("\n3b) Drug Overlap zwischen Train/Test (cutoff=2020-01-01):")
+print("\n3b) Drug overlap between train/test (cutoff=2020-01-01):")
 cutoff = pd.Timestamp("2020-01-01")
 train_drugs = set(df_temporal[df_temporal["start_date"] < cutoff]["drug_id"].unique())
 test_drugs = set(df_temporal[df_temporal["start_date"] >= cutoff]["drug_id"].dropna().unique())
@@ -332,9 +332,9 @@ print(f"  Test drugs: {len(test_drugs)}")
 print(f"  Overlap: {len(overlap_drugs)} drugs ({len(overlap_drugs)/max(len(test_drugs),1)*100:.1f}% of test drugs)")
 print(f"  Test-only drugs: {len(test_drugs - train_drugs)}")
 
-# 3c: Fuer ueberlappende Drugs - wie viel Info leckt?
+# 3c: For overlapping drugs - how much information leaks?
 if len(overlap_drugs) > 0:
-    print(f"\n3c) Info-Leak fuer ueberlappende Drugs ({len(overlap_drugs)}):")
+    print(f"\n3c) Information leak for overlapping drugs ({len(overlap_drugs)}):")
     overlap_list = list(overlap_drugs)[:10]
     for drug_id in overlap_list:
         drug_data = df_temporal[df_temporal["drug_id"] == drug_id].sort_values("start_date")
@@ -355,13 +355,13 @@ report_sections["diagnose_3"] = {
 
 
 # ===================================================================
-# DIAGNOSE 4: TARGET-DEFINITION
+# Diagnosis 4: target definition
 # ===================================================================
 print("\n" + "=" * 70)
-print("DIAGNOSE 4: TARGET-DEFINITION")
+print("DIAGNOSIS 4: TARGET DEFINITION")
 print("=" * 70)
 
-# 4a: Was bedeutet target=1 und target=0 genau?
+# 4a: What exactly do target=1 and target=0 mean?
 d4a = read_sql("""
     SELECT
         mf.current_phase,
@@ -374,24 +374,24 @@ d4a = read_sql("""
     GROUP BY mf.current_phase, mf.phase_transition_success, t.overall_status
     ORDER BY mf.current_phase, mf.phase_transition_success, cnt DESC
 """, conn)
-print("\n4a) Target Definition (was bedeutet Success/Failure):")
+print("\n4a) Target definition (what success/failure means):")
 print(d4a.to_string(index=False))
 
-# 4b: Wie wird success bestimmt? Basiert es auf drug_max_phase?
-print("\n4b) Target-Logik Analyse:")
-print("  Target-Berechnung in compute_features.py:")
+# 4b: How is success determined? Is it based on drug_max_phase?
+print("\n4b) Target logic analysis:")
+print("  Target calculation in compute_features.py:")
 print("  - drug_max_phase = df.groupby('drug_id')['feat_phase_numeric'].max()")
-print("  - success = 1 WENN drug_max_phase > current_phase_numeric")
-print("  - success = 1 WENN drug_id in approved_drugs UND phase == 'phase3'")
-print("  - success = 0 SONST (fuer known-outcome trials)")
+print("  - success = 1 IF drug_max_phase > current_phase_numeric")
+print("  - success = 1 IF drug_id in approved_drugs AND phase == 'phase3'")
+print("  - success = 0 OTHERWISE (for known-outcome trials)")
 print("")
-print("  PROBLEM: drug_max_phase nutzt ALLE Trials des Drugs (inkl. zukuenftiger Phasen)")
-print("  -> Wenn Drug X Phase-1-Trials UND Phase-3-Trials hat:")
-print("     Phase-1-Trial bekommt success=1 weil max_phase > 1")
-print("     Gleichzeitig hat es feat_drug_num_total_trials = hohe Zahl")
-print("     -> ZIRKULAER: Feature spiegelt das Label wider")
+print("  PROBLEM: drug_max_phase uses ALL trials of the drug (including future phases)")
+print("  -> If drug X has phase 1 trials AND phase 3 trials:")
+print("     the phase 1 trial gets success=1 because max_phase > 1")
+print("     At the same time it has feat_drug_num_total_trials = a high number")
+print("     -> CIRCULAR: the feature mirrors the label")
 
-# 4c: Pruefe: Sind completed Trials immer success=1?
+# 4c: Check: are completed trials always success=1?
 d4c = read_sql("""
     SELECT
         t.overall_status,
@@ -413,10 +413,10 @@ report_sections["diagnose_4"] = {
 
 
 # ===================================================================
-# DIAGNOSE 5: SANITY CHECK -- Triviale Baseline
+# Diagnosis 5: sanity check -- trivial baseline
 # ===================================================================
 print("\n" + "=" * 70)
-print("DIAGNOSE 5: SANITY CHECK -- Triviale Baseline (Single-Feature AUC)")
+print("DIAGNOSIS 5: SANITY CHECK -- trivial baseline (single-feature AUC)")
 print("=" * 70)
 
 single_feature_aucs = []
@@ -453,17 +453,17 @@ report_sections["diagnose_5"] = {
 
 
 # ===================================================================
-# DIAGNOSE 6: ANTI-LEAK VERIFICATION
+# Diagnosis 6: anti-leak verification
 # ===================================================================
 print("\n" + "=" * 70)
-print("DIAGNOSE 6: ANTI-LEAK VERIFICATION")
+print("DIAGNOSIS 6: ANTI-LEAK VERIFICATION")
 print("=" * 70)
 
 anti_leak_results = []
 
 if feature_cols:
-    # Check 1: Verbotene Features
-    print("\n6a) Verbotene Features:")
+    # Check 1: Forbidden features
+    print("\n6a) Forbidden features:")
     forbidden = ['has_results', 'overall_status', 'why_stopped', 'is_stale']
     for f in forbidden:
         matches = [col for col in feature_cols if f in col.lower()]
@@ -510,7 +510,7 @@ if feature_cols:
             anti_leak_results.append({"check": f"temporal_{feat}", "status": "FAIL", "issue": issue})
 
     # Complete feature list
-    print(f"\n6e) Vollstaendige Feature-Liste ({len(feature_cols)} Features):")
+    print(f"\n6e) Complete feature list ({len(feature_cols)} features):")
     for i, col in enumerate(feature_cols):
         print(f"  {i+1:3d}. {col}")
 
@@ -521,7 +521,7 @@ report_sections["diagnose_6"] = {
 
 
 # ===================================================================
-# GENERATE REPORT
+# Generate report
 # ===================================================================
 print("\n" + "=" * 70)
 print("GENERATING DIAGNOSTIC REPORT")
@@ -532,13 +532,13 @@ critical_issues = []
 high_issues = []
 medium_issues = []
 
-# From Diagnose 1
+# From diagnosis 1
 for item in d1a_summary:
     pct = float(item["Success%"].replace("%",""))
     if pct > 85:
         critical_issues.append(f"Class Balance: {item['Transition']} has {item['Success%']} success rate (>85%)")
 
-# From Diagnose 2
+# From diagnosis 2
 for sep in perfect_separators:
     critical_issues.append(f"Perfect Separator: {sep['feature']} in {sep['transition']} (ratio={sep['ratio']:.3f})")
 for sep in strong_separators:
@@ -547,18 +547,18 @@ if leakage_found:
     for lf in leakage_found:
         high_issues.append(f"Leakage Suspect in features: {lf}")
 
-# From Diagnose 3
+# From diagnosis 3
 if report_sections["diagnose_3"]["overlap_pct"] > 50:
     high_issues.append(f"Drug overlap train/test: {report_sections['diagnose_3']['overlap_pct']:.1f}% of test drugs also in train")
 
-# From Diagnose 5
+# From diagnosis 5
 for sfa in single_feature_aucs:
     if sfa["auc_effective"] > 0.95:
         critical_issues.append(f"Single-Feature Leakage: {sfa['feature']} AUC={sfa['auc_effective']:.3f} in {sfa['transition']}")
     elif sfa["auc_effective"] > 0.85:
         high_issues.append(f"Single-Feature High AUC: {sfa['feature']} AUC={sfa['auc_effective']:.3f} in {sfa['transition']}")
 
-# From Diagnose 6
+# From diagnosis 6
 for alr in anti_leak_results:
     if alr["status"] == "FAIL":
         if "forbidden" in alr["check"]:
@@ -569,7 +569,7 @@ for alr in anti_leak_results:
 # Build report
 report_lines = []
 report_lines.append("# Phase 4 Diagnostic Report: Model Performance Plausibility Check")
-report_lines.append(f"\n**Datum:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+report_lines.append(f"\n**Date:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 report_lines.append(f"**Feature Version:** v1.0")
 report_lines.append(f"**Model Version:** v1.0")
 report_lines.append("")
@@ -578,14 +578,14 @@ report_lines.append("")
 report_lines.append("## 1. Executive Summary")
 report_lines.append("")
 if critical_issues:
-    report_lines.append(f"**VERDICT: MODELL-PERFORMANCE IST NICHT VALIDE.** {len(critical_issues)} kritische und {len(high_issues)} hohe Probleme gefunden.")
-    report_lines.append("Die AUC-Werte von 0.96-0.999 sind Artefakte von Data Leakage und methodischen Problemen.")
+    report_lines.append(f"**VERDICT: MODEL PERFORMANCE IS NOT VALID.** Found {len(critical_issues)} critical and {len(high_issues)} high-severity issues.")
+    report_lines.append("The AUC values of 0.96-0.999 are artifacts of data leakage and methodological problems.")
 else:
-    report_lines.append("Keine kritischen Probleme gefunden.")
+    report_lines.append("No critical issues found.")
 report_lines.append("")
 
 # Target Distribution
-report_lines.append("## 2. Target-Verteilung (Diagnose 1)")
+report_lines.append("## 2. Target Distribution (Diagnosis 1)")
 report_lines.append("")
 report_lines.append("| Transition | Success | Failure | Total | Success% | Hay 2014 Benchmark |")
 report_lines.append("|---|---|---|---|---|---|")
@@ -596,17 +596,17 @@ for item in d1a_summary:
 report_lines.append("")
 
 # Drug sources
-report_lines.append("### Drug-Quellen:")
+report_lines.append("### Drug sources:")
 for _, row in d1b.iterrows():
     report_lines.append(f"- **{row['drug_source']}**: {row['drug_count']} Drugs, {row['trial_count']} Trials")
 report_lines.append("")
 
 # Leakage Findings
-report_lines.append("## 3. Leakage-Findings (Diagnose 2)")
+report_lines.append("## 3. Leakage Findings (Diagnosis 2)")
 report_lines.append("")
 
 if perfect_separators:
-    report_lines.append("### PERFECT SEPARATORS (ratio > 0.9) -- KRITISCH:")
+    report_lines.append("### PERFECT SEPARATORS (ratio > 0.9) -- CRITICAL:")
     report_lines.append("")
     report_lines.append("| Transition | Feature | Success Mean | Failure Mean | Ratio |")
     report_lines.append("|---|---|---|---|---|")
@@ -615,7 +615,7 @@ if perfect_separators:
     report_lines.append("")
 
 if strong_separators:
-    report_lines.append("### STRONG SEPARATORS (ratio > 0.7) -- HOCH:")
+    report_lines.append("### STRONG SEPARATORS (ratio > 0.7) -- HIGH:")
     report_lines.append("")
     report_lines.append("| Transition | Feature | Success Mean | Failure Mean | Ratio |")
     report_lines.append("|---|---|---|---|---|")
@@ -624,11 +624,11 @@ if strong_separators:
     report_lines.append("")
 
 if leakage_found:
-    report_lines.append(f"### Leakage-Verdacht in Feature-Liste: {leakage_found}")
+    report_lines.append(f"### Suspected leakage in feature list: {leakage_found}")
     report_lines.append("")
 
 # Feature Importance
-report_lines.append("## 4. Feature Importance (Diagnose 2a)")
+report_lines.append("## 4. Feature Importance (Diagnosis 2a)")
 report_lines.append("")
 for transition, feats in model_importance.items():
     report_lines.append(f"### {transition} (XGBoost A - Top 10)")
@@ -640,14 +640,14 @@ for transition, feats in model_importance.items():
     report_lines.append("")
 
 # Temporal Analysis
-report_lines.append("## 5. Temporal Analysis (Diagnose 3)")
+report_lines.append("## 5. Temporal Analysis (Diagnosis 3)")
 report_lines.append("")
 report_lines.append(f"- **Train Drugs:** {report_sections['diagnose_3']['train_drugs']}")
 report_lines.append(f"- **Test Drugs:** {report_sections['diagnose_3']['test_drugs']}")
 report_lines.append(f"- **Overlap:** {report_sections['diagnose_3']['overlap_drugs']} Drugs ({report_sections['diagnose_3']['overlap_pct']:.1f}% of test)")
 report_lines.append("")
 if temporal_checks:
-    report_lines.append("### Feature-Werte Early vs. Late Trials:")
+    report_lines.append("### Feature values, early vs. late trials:")
     report_lines.append("")
     report_lines.append("| Feature | Early Mean | Late Mean | Ratio Late/Early |")
     report_lines.append("|---|---|---|---|")
@@ -656,7 +656,7 @@ if temporal_checks:
     report_lines.append("")
 
 # Baseline Comparison
-report_lines.append("## 6. Single-Feature Baselines (Diagnose 5)")
+report_lines.append("## 6. Single-Feature Baselines (Diagnosis 5)")
 report_lines.append("")
 if single_feature_aucs:
     report_lines.append("| Transition | Feature | AUC | Effective AUC | Severity |")
@@ -666,10 +666,10 @@ if single_feature_aucs:
         report_lines.append(f"| {sfa['transition']} | `{sfa['feature']}` | {sfa['auc']:.3f} | {sfa['auc_effective']:.3f} | {sev} |")
     report_lines.append("")
 else:
-    report_lines.append("Keine Single-Feature mit AUC > 0.70 gefunden.\n")
+    report_lines.append("No single feature with AUC > 0.70 found.\n")
 
 # Anti-Leak Verification
-report_lines.append("## 7. Anti-Leak Verification (Diagnose 6)")
+report_lines.append("## 7. Anti-Leak Verification (Diagnosis 6)")
 report_lines.append("")
 for alr in anti_leak_results:
     status_icon = "FAIL" if alr["status"] == "FAIL" else ("WARN" if alr["status"] == "WARNING" else "PASS")
@@ -678,7 +678,7 @@ for alr in anti_leak_results:
 report_lines.append("")
 
 # Target Definition
-report_lines.append("## 8. Target-Definition (Diagnose 4)")
+report_lines.append("## 8. Target Definition (Diagnosis 4)")
 report_lines.append("")
 report_lines.append("### Overall Status vs. Target:")
 report_lines.append("")
@@ -687,48 +687,48 @@ report_lines.append("|---|---|---|---|")
 for _, row in d4c.iterrows():
     report_lines.append(f"| {row['overall_status']} | {row['n_success']} | {row['n_failure']} | {row['total']} |")
 report_lines.append("")
-report_lines.append("### Target-Logik:")
-report_lines.append("- `success = 1` wenn Drug IRGENDWANN eine hoehere Phase erreicht (`drug_max_phase > current_phase`)")
-report_lines.append("- `success = 1` wenn Drug in `approved_drugs` und Phase = phase3")
-report_lines.append("- `success = 0` sonst (fuer Trials mit known outcome status)")
-report_lines.append("- **PROBLEM**: Drug-Level Target, nicht Trial-Level -> zirkulaer mit Drug-Level Features")
+report_lines.append("### Target logic:")
+report_lines.append("- `success = 1` if the drug EVER reaches a higher phase (`drug_max_phase > current_phase`)")
+report_lines.append("- `success = 1` if the drug is in `approved_drugs` and phase = phase3")
+report_lines.append("- `success = 0` otherwise (for trials with a known outcome status)")
+report_lines.append("- **PROBLEM**: drug-level target, not trial-level -> circular with drug-level features")
 report_lines.append("")
 
-# Bewertungsmatrix
-report_lines.append("## 9. Bewertungsmatrix")
+# Assessment matrix
+report_lines.append("## 9. Assessment Matrix")
 report_lines.append("")
-report_lines.append("| Diagnose | Ergebnis | Severity | Fix |")
+report_lines.append("| Diagnosis | Result | Severity | Fix |")
 report_lines.append("|---|---|---|---|")
 
 # Class Balance
 max_success = max(float(item["Success%"].replace("%","")) for item in d1a_summary)
 if max_success > 85:
-    report_lines.append(f"| Class Balance | {max_success:.0f}% Success -> FAIL | CRITICAL | Nachtrag erweitern |")
+    report_lines.append(f"| Class Balance | {max_success:.0f}% Success -> FAIL | CRITICAL | Extend supplementary drug batch |")
 else:
     report_lines.append(f"| Class Balance | Max {max_success:.0f}% Success -> OK | PASS | - |")
 
 # Direct Leakage
 if leakage_found:
-    report_lines.append(f"| Direct Leakage | {len(leakage_found)} forbidden features -> FAIL | CRITICAL | Features entfernen |")
+    report_lines.append(f"| Direct Leakage | {len(leakage_found)} forbidden features -> FAIL | CRITICAL | Remove features |")
 else:
-    report_lines.append("| Direct Leakage | Keine verbotenen Features | PASS | - |")
+    report_lines.append("| Direct Leakage | No forbidden features | PASS | - |")
 
 # Indirect Leakage
 n_critical_sf = sum(1 for s in single_feature_aucs if s["auc_effective"] > 0.95)
 n_high_sf = sum(1 for s in single_feature_aucs if s["auc_effective"] > 0.85)
 if n_critical_sf > 0:
-    report_lines.append(f"| Indirect Leakage | {n_critical_sf} features AUC>0.95 -> FAIL | CRITICAL | Features entfernen/temporalisieren |")
+    report_lines.append(f"| Indirect Leakage | {n_critical_sf} features AUC>0.95 -> FAIL | CRITICAL | Remove features or make them point-in-time |")
 elif n_high_sf > 0:
-    report_lines.append(f"| Indirect Leakage | {n_high_sf} features AUC>0.85 -> WARN | HIGH | Untersuchen |")
+    report_lines.append(f"| Indirect Leakage | {n_high_sf} features AUC>0.85 -> WARN | HIGH | Investigate |")
 else:
-    report_lines.append("| Indirect Leakage | Keine Single-Feature AUC>0.85 | PASS | - |")
+    report_lines.append("| Indirect Leakage | No single feature with AUC>0.85 | PASS | - |")
 
 # Temporal Leak
 temporal_fails = sum(1 for a in anti_leak_results if a["status"] == "FAIL" and "temporal" in a["check"])
 if temporal_fails > 0:
     report_lines.append(f"| Temporal Leak | {temporal_fails} non-temporal features -> FAIL | HIGH | Point-in-time Features |")
 else:
-    report_lines.append("| Temporal Leak | Alle Features temporal | PASS | - |")
+    report_lines.append("| Temporal Leak | All features point-in-time | PASS | - |")
 
 # Drug Overlap
 if report_sections["diagnose_3"]["overlap_pct"] > 50:
@@ -737,37 +737,37 @@ else:
     report_lines.append(f"| Drug Overlap | {report_sections['diagnose_3']['overlap_pct']:.0f}% overlap | OK | - |")
 
 # Target Definition
-report_lines.append("| Target Definition | Drug-Level (zirkulaer) -> FAIL | HIGH | Trial-Level Target |")
+report_lines.append("| Target Definition | Drug-level (circular) -> FAIL | HIGH | Trial-level target |")
 report_lines.append("")
 
-# Empfehlung
-report_lines.append("## 10. Empfehlung: Konkreter Fix-Plan")
+# Recommendation
+report_lines.append("## 10. Recommendation: Concrete Fix Plan")
 report_lines.append("")
-report_lines.append("### Phase 1: Leakage entfernen (compute_features.py)")
-report_lines.append("1. `feat_drug_num_total_trials` -> `feat_drug_num_prior_trials` (nur Trials VOR start_date)")
-report_lines.append("2. `feat_was_previously_suspended` pruefen/entfernen (leakt Trial-Outcome)")
-report_lines.append("3. `feat_drug_prior_approval` temporal sicherstellen (nur Approvals VOR start_date)")
-report_lines.append("4. `feat_drug_class_approved_count` temporal filtern")
-report_lines.append("5. `feat_moa_has_any_approval` temporal filtern")
-report_lines.append("6. `feat_competing_*` Features temporal filtern")
-report_lines.append("7. Post-Market Features (FAERS, UK Rx, US Spending) komplett entfernen oder als separates Set")
+report_lines.append("### Phase 1: Remove leakage (compute_features.py)")
+report_lines.append("1. `feat_drug_num_total_trials` -> `feat_drug_num_prior_trials` (only trials BEFORE start_date)")
+report_lines.append("2. Review/remove `feat_was_previously_suspended` (leaks the trial outcome)")
+report_lines.append("3. Make `feat_drug_prior_approval` point-in-time (only approvals BEFORE start_date)")
+report_lines.append("4. Filter `feat_drug_class_approved_count` by time")
+report_lines.append("5. Filter `feat_moa_has_any_approval` by time")
+report_lines.append("6. Filter `feat_competing_*` features by time")
+report_lines.append("7. Remove post-market features (FAERS, UK Rx, US spending) entirely or keep them as a separate set")
 report_lines.append("")
-report_lines.append("### Phase 2: Target-Definition ueberarbeiten (compute_features.py)")
-report_lines.append("1. Statt drug_max_phase: Trial-Level Outcome basierend auf overall_status")
-report_lines.append("   - success = 1 wenn Trial completed UND Drug spaeter hoehere Phase hat")
-report_lines.append("   - success = 0 wenn Trial terminated/withdrawn")
-report_lines.append("   - Temporal: Nur zukuenftige Phasen zaehlen die NACH Trial-Completion begonnen haben")
+report_lines.append("### Phase 2: Rework the target definition (compute_features.py)")
+report_lines.append("1. Instead of drug_max_phase: trial-level outcome based on overall_status")
+report_lines.append("   - success = 1 if the trial completed AND the drug later reaches a higher phase")
+report_lines.append("   - success = 0 if the trial was terminated/withdrawn")
+report_lines.append("   - Temporal: count only later phases that started AFTER trial completion")
 report_lines.append("")
 report_lines.append("### Phase 3: Drug-Level Splits (train_models.py)")
-report_lines.append("1. GroupKFold mit drug_id als Group-Variable")
-report_lines.append("2. Kein Drug gleichzeitig in Train und Test")
-report_lines.append("3. Alternativ: Drug-stratified temporal split")
+report_lines.append("1. GroupKFold with drug_id as the group variable")
+report_lines.append("2. No drug in both train and test")
+report_lines.append("3. Alternative: drug-stratified temporal split")
 report_lines.append("")
-report_lines.append("### Erwartete realistische AUC nach Fixes:")
+report_lines.append("### Expected realistic AUC after fixes:")
 report_lines.append("- Phase I->II: 0.60-0.70")
 report_lines.append("- Phase II->III: 0.65-0.75")
 report_lines.append("- Phase III->Approval: 0.70-0.80")
-report_lines.append("- (Im Einklang mit Literatur fuer oeffentliche Daten)")
+report_lines.append("- (Consistent with the literature for public data)")
 
 report_text = "\n".join(report_lines)
 
@@ -775,7 +775,7 @@ report_text = "\n".join(report_lines)
 report_path = f"{ARTIFACT_DIR}/phase4_diagnostic_report.md"
 with open(report_path, "w", encoding="utf-8") as f:
     f.write(report_text)
-print(f"\nReport gespeichert: {report_path}")
+print(f"\nReport saved: {report_path}")
 
 conn.close()
 print("\nDone.")

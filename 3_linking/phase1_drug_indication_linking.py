@@ -1,5 +1,5 @@
 """
-Phase 1 Completion - Aufgabe 2: Drug -> Indication Linking
+Phase 1 completion - Task 2: Drug -> Indication Linking
 Source A: ChEMBL Drug Indication API
 Source B: Transitive from drug_trials + trial_indications
 """
@@ -48,7 +48,7 @@ def match_mesh_to_indication(mesh_heading, indication_map):
 
 def main():
     print("=" * 70)
-    print("AUFGABE 2: Drug -> Indication Linking")
+    print("TASK 2: Drug -> Indication Linking")
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 
@@ -67,9 +67,7 @@ def main():
     drugs = [(row[0], row[1], row[2]) for row in cursor.fetchall()]
     print(f"Drugs: {len(drugs)}")
 
-    # =================================================
-    # SOURCE A: ChEMBL Drug Indication API
-    # =================================================
+    # Source A: ChEMBL drug indication API
     print(f"\n{'='*70}")
     print("SOURCE A: ChEMBL Drug Indication API")
     print(f"{'='*70}")
@@ -140,9 +138,7 @@ def main():
             pass
     print(f"ChEMBL links inserted: {chembl_inserted}")
 
-    # =================================================
-    # SOURCE B: Transitive from drug_trials + trial_indications
-    # =================================================
+    # Source B: transitive from drug_trials + trial_indications
     print(f"\n{'='*70}")
     print("SOURCE B: Transitive Derivation")
     print(f"{'='*70}")
@@ -213,9 +209,7 @@ def main():
     print(f"Transitive links inserted: {transitive_inserted}")
     print(f"Existing links updated (higher phase): {transitive_updated}")
 
-    # =================================================
-    # REPORT
-    # =================================================
+    # Report
     print(f"\n{'='*70}")
     print("DRUG-INDICATION REPORT")
     print(f"{'='*70}")

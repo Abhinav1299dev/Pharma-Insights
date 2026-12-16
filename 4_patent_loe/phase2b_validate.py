@@ -33,15 +33,15 @@ def main():
     cursor.execute("SELECT COUNT(*) FROM loe_summary")
     loe_count = cursor.fetchone()[0]
 
-    report.append("## Zusammenfassung\n")
-    report.append("| Metrik | Wert |")
-    report.append("|--------|------|")
-    report.append(f"| Orange Book Products geladen | {total_products - bla_products:,} |")
-    report.append(f"| Purple Book Products geladen | {bla_products} |")
-    report.append(f"| Drugs mit Match (von 43) | {matched_drugs} |")
-    report.append(f"| Patente geladen | {total_patents:,} |")
+    report.append("## Summary\n")
+    report.append("| Metric | Value |")
+    report.append("|--------|-------|")
+    report.append(f"| Orange Book products loaded | {total_products - bla_products:,} |")
+    report.append(f"| Purple Book products loaded | {bla_products} |")
+    report.append(f"| Drugs matched (of 43) | {matched_drugs} |")
+    report.append(f"| Patents loaded | {total_patents:,} |")
     report.append(f"| Exclusivity Records | {total_excl:,} |")
-    report.append(f"| LOE-Summary berechnet | {loe_count} Drugs |")
+    report.append(f"| LOE summaries computed | {loe_count} drugs |")
     report.append("")
 
     print(f"Products: {total_products:,} (OB: {total_products - bla_products:,}, PB: {bla_products})")
@@ -51,7 +51,7 @@ def main():
 
     # -- Drug Matching --
     report.append("## Drug Matching\n")
-    report.append("| Drug | Quelle | Appl_No | Trade Name | Match |")
+    report.append("| Drug | Source | Appl_No | Trade Name | Match |")
     report.append("|------|--------|---------|------------|-------|")
 
     cursor.execute("""
@@ -79,8 +79,8 @@ def main():
     report.append("")
 
     # -- LOE Calendar (next 10 years) --
-    report.append("## LOE-Kalender (bis 2036)\n")
-    report.append("| Drug | Trade Name | LOE Date | Jahre bis LOE | Patente | Patent-Typ | Exclusivity |")
+    report.append("## LOE Calendar (through 2036)\n")
+    report.append("| Drug | Trade Name | LOE Date | Years to LOE | Patents | Patent Types | Exclusivity |")
     report.append("|------|-----------|----------|---------------|---------|-----------|-------------|")
 
     cursor.execute("""
@@ -105,8 +105,8 @@ def main():
     report.append("")
 
     # -- Long-term LOE (2036+) --
-    report.append("## LOE nach 2036 (starker Patentschutz)\n")
-    report.append("| Drug | Trade Name | LOE Date | Jahre bis LOE | Patente |")
+    report.append("## LOE after 2036 (strong patent protection)\n")
+    report.append("| Drug | Trade Name | LOE Date | Years to LOE | Patents |")
     report.append("|------|-----------|----------|---------------|---------|")
 
     cursor.execute("""
@@ -122,8 +122,8 @@ def main():
     report.append("")
 
     # -- Already post-LOE --
-    report.append("## Bereits post-LOE (Generika/Biosimilars moeglich)\n")
-    report.append("| Drug | Trade Name | LOE Date | Jahre seit LOE |")
+    report.append("## Already post-LOE (generics/biosimilars possible)\n")
+    report.append("| Drug | Trade Name | LOE Date | Years since LOE |")
     report.append("|------|-----------|----------|----------------|")
 
     cursor.execute("""
@@ -139,7 +139,7 @@ def main():
     report.append("")
 
     # -- Patent Analysis --
-    report.append("## Patent-Analyse\n")
+    report.append("## Patent Analysis\n")
 
     cursor.execute("SELECT COUNT(*) FROM loe_summary WHERE has_substance_patent = 1")
     sub_count = cursor.fetchone()[0]
@@ -150,14 +150,14 @@ def main():
     cursor.execute("SELECT AVG(CAST(patent_count AS FLOAT)) FROM loe_summary WHERE patent_count > 0")
     avg_patents = cursor.fetchone()[0]
 
-    report.append(f"- Drugs mit Substance-Patenten: {sub_count}")
-    report.append(f"- Drugs mit Use-Patenten: {use_count}")
-    report.append(f"- Drugs mit Product-Patenten: {prod_count}")
-    report.append(f"- Durchschnittliche Patente pro Drug (nur Drugs mit Patenten): {avg_patents:.1f}")
+    report.append(f"- Drugs with substance patents: {sub_count}")
+    report.append(f"- Drugs with use patents: {use_count}")
+    report.append(f"- Drugs with product patents: {prod_count}")
+    report.append(f"- Average patents per drug (drugs with patents only): {avg_patents:.1f}")
     report.append("")
 
     # MoA class patent landscape
-    report.append("### Patent-Landschaft pro MoA-Klasse\n")
+    report.append("### Patent Landscape by MoA Class\n")
     report.append("| MoA Class | Avg Patents | Earliest LOE | Latest LOE |")
     report.append("|-----------|------------|-------------|-----------|")
 
@@ -177,18 +177,18 @@ def main():
     report.append("")
 
     # -- Problems & Recommendations --
-    report.append("## Probleme & Empfehlungen\n")
-    report.append("### Bekannte Einschraenkungen")
-    report.append("- **9 Drugs ohne LOE-Daten:** 7 Pipeline-Drugs (nicht zugelassen), Gliclazide (nicht in USA), Vildagliptin (nur EU)")
-    report.append("- **Biologics (Purple Book):** Keine Patent-Daten verfuegbar -- BPCIA 12-Jahres-Exklusivitaet als Proxy verwendet")
-    report.append("- **Combo-Products:** Manche Drugs erscheinen in Kombinations-Produkten (z.B. Metformin in Janumet, Invokamet) -- LOE bezieht sich auf das letzte ablaufende Patent aller zugehoerigen Produkte")
-    report.append("- **Patent Challenges:** Paragraph IV Challenges und IPR-Entscheidungen nicht beruecksichtigt -- tatsaechliche Generic-Entry kann frueher erfolgen")
+    report.append("## Issues & Recommendations\n")
+    report.append("### Known Limitations")
+    report.append("- **9 drugs without LOE data:** 7 pipeline drugs (not approved), gliclazide (not approved in the US), vildagliptin (EU only)")
+    report.append("- **Biologics (Purple Book):** No patent data available -- BPCIA 12-year exclusivity used as a proxy")
+    report.append("- **Combination products:** Some drugs appear in combination products (e.g. metformin in Janumet, Invokamet) -- LOE refers to the last-expiring patent across all related products")
+    report.append("- **Patent challenges:** Paragraph IV challenges and IPR decisions are not considered -- actual generic entry may happen earlier")
     report.append("")
-    report.append("### Empfehlungen")
-    report.append("1. **Dashboard-Integration:** LOE-Kalender als Timeline-Chart, Patent-Portfolio als Bubble-Chart")
-    report.append("2. **Commercial Alerts:** Drugs mit LOE < 2 Jahre markieren (Dulaglutide, Insulin Lispro, Insulin Degludec)")
-    report.append("3. **BD&L Opportunities:** Post-LOE Drugs als Generika/Biosimilar-Opportunities flaggen")
-    report.append("4. **Patent Cliff Analysis:** GLP-1 Klasse hat starken Schutz bis 2037-2041 -- Hochpreisphase")
+    report.append("### Recommendations")
+    report.append("1. **Dashboard integration:** LOE calendar as a timeline chart, patent portfolio as a bubble chart")
+    report.append("2. **Commercial alerts:** Flag drugs with LOE < 2 years (dulaglutide, insulin lispro, insulin degludec)")
+    report.append("3. **BD&L opportunities:** Flag post-LOE drugs as generic/biosimilar opportunities")
+    report.append("4. **Patent cliff analysis:** The GLP-1 class has strong protection until 2037-2041 -- premium pricing phase")
     report.append("")
 
     # Write report

@@ -46,12 +46,12 @@ def main():
     print(f"FAERS: {faers_drugs} drugs, {faers_ae_records} AE + {faers_trend_records} trend records, {faers_min} to {faers_max}")
     print(f"CMS: {cms_drugs} drugs, {cms_records} records, 2019-2023\n")
 
-    report_lines.append("## Zusammenfassung\n")
-    report_lines.append("| Quelle | Drugs mit Daten | Records geladen | Zeitraum |")
-    report_lines.append("|--------|----------------|-----------------|----------|")
-    report_lines.append(f"| NHS OpenPrescribing | {nhs_drugs}/43 | {nhs_records:,} Records | {nhs_min} bis {nhs_max} |")
-    report_lines.append(f"| FDA FAERS | {faers_drugs}/43 | {faers_ae_records:,} AE + {faers_trend_records:,} Trend Records | {faers_min} bis {faers_max} |")
-    report_lines.append(f"| CMS Medicare Part D | {cms_drugs}/43 | {cms_records:,} Records | 2019–2023 |")
+    report_lines.append("## Summary\n")
+    report_lines.append("| Source | Drugs with data | Records loaded | Period |")
+    report_lines.append("|--------|----------------|----------------|--------|")
+    report_lines.append(f"| NHS OpenPrescribing | {nhs_drugs}/43 | {nhs_records:,} records | {nhs_min} to {nhs_max} |")
+    report_lines.append(f"| FDA FAERS | {faers_drugs}/43 | {faers_ae_records:,} AE + {faers_trend_records:,} trend records | {faers_min} to {faers_max} |")
+    report_lines.append(f"| CMS Medicare Part D | {cms_drugs}/43 | {cms_records:,} records | 2019–2023 |")
     report_lines.append("")
 
     # ── NHS Details ──
@@ -64,7 +64,7 @@ def main():
         ORDER BY d.inn
     """)
     nhs_found = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs mit Daten ({len(nhs_found)}):** {', '.join(nhs_found)}\n")
+    report_lines.append(f"**Drugs with data ({len(nhs_found)}):** {', '.join(nhs_found)}\n")
 
     cursor.execute("""
         SELECT d.inn FROM drugs d
@@ -72,7 +72,7 @@ def main():
         ORDER BY d.inn
     """)
     nhs_missing = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs ohne Daten ({len(nhs_missing)}):** {', '.join(nhs_missing)}\n")
+    report_lines.append(f"**Drugs without data ({len(nhs_missing)}):** {', '.join(nhs_missing)}\n")
 
     cursor.execute("""
         SELECT TOP 10 d.inn, p.items, p.actual_cost, p.date
@@ -80,7 +80,7 @@ def main():
         WHERE p.date = (SELECT MAX(date) FROM prescriptions_uk)
         ORDER BY p.items DESC
     """)
-    report_lines.append(f"**Top 10 by Items (aktuellster Monat):**\n")
+    report_lines.append(f"**Top 10 by Items (most recent month):**\n")
     report_lines.append("| Drug | Items | Cost (GBP) | Date |")
     report_lines.append("|------|-------|-----------|------|")
     for row in cursor.fetchall():
@@ -100,7 +100,7 @@ def main():
         ORDER BY d.inn
     """)
     faers_found = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs mit Daten ({len(faers_found)}):** {', '.join(faers_found)}\n")
+    report_lines.append(f"**Drugs with data ({len(faers_found)}):** {', '.join(faers_found)}\n")
 
     cursor.execute("""
         SELECT d.inn FROM drugs d
@@ -108,14 +108,14 @@ def main():
         ORDER BY d.inn
     """)
     faers_missing = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs ohne Daten ({len(faers_missing)}):** {', '.join(faers_missing)}\n")
+    report_lines.append(f"**Drugs without data ({len(faers_missing)}):** {', '.join(faers_missing)}\n")
 
     cursor.execute("""
         SELECT TOP 15 d.inn, ae.event_term, ae.total_count, ae.serious_count
         FROM adverse_events ae JOIN drugs d ON ae.drug_id = d.drug_id
         ORDER BY ae.total_count DESC
     """)
-    report_lines.append("**Top 15 AEs gesamt:**\n")
+    report_lines.append("**Top 15 AEs overall:**\n")
     report_lines.append("| Drug | Event Term | Total Count | Serious Count |")
     report_lines.append("|------|-----------|------------|--------------|")
     for row in cursor.fetchall():
@@ -132,7 +132,7 @@ def main():
         GROUP BY d.moa_class, ae.event_term
         ORDER BY class_total DESC
     """)
-    report_lines.append("**Klassen-Signale (Top 15 MoA-Level AEs):**\n")
+    report_lines.append("**Class signals (top 15 MoA-level AEs):**\n")
     report_lines.append("| MoA Class | Event Term | Class Total |")
     report_lines.append("|-----------|-----------|------------|")
     for row in cursor.fetchall():
@@ -150,7 +150,7 @@ def main():
         ORDER BY d.inn
     """)
     cms_found = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs mit Daten ({len(cms_found)}):** {', '.join(cms_found)}\n")
+    report_lines.append(f"**Drugs with data ({len(cms_found)}):** {', '.join(cms_found)}\n")
 
     cursor.execute("""
         SELECT d.inn FROM drugs d
@@ -158,7 +158,7 @@ def main():
         ORDER BY d.inn
     """)
     cms_missing = [r[0] for r in cursor.fetchall()]
-    report_lines.append(f"**Drugs ohne Daten ({len(cms_missing)}):** {', '.join(cms_missing)}\n")
+    report_lines.append(f"**Drugs without data ({len(cms_missing)}):** {', '.join(cms_missing)}\n")
 
     # Top 10 by 2023 spending
     cursor.execute("""
@@ -244,20 +244,20 @@ def main():
 
     # ── Problems & Recommendations ──
     report_lines.append("---\n")
-    report_lines.append("## Probleme & Empfehlungen\n")
-    report_lines.append("### Bekannte Einschränkungen")
-    report_lines.append("- **Pipeline-Drugs** (cagrilintide, danuglipron, insulin icodec, orforglipron, pemvidutide, retatrutide, survodutide) haben erwartungsgemäß keine Markt-/Sicherheitsdaten — sie sind noch nicht zugelassen")
-    report_lines.append("- **Gliclazide** ist in den USA nicht zugelassen, daher keine FAERS/CMS-Daten")
-    report_lines.append("- **Vildagliptin** ist in den USA nicht zugelassen (nur EU), daher keine FAERS/CMS-Daten")
-    report_lines.append("- **Rosiglitazone** wurde vom Markt genommen, daher keine aktuellen CMS-Daten")
-    report_lines.append("- **Bexagliflozin** ist neu zugelassen (2023), daher eingeschränkte CMS-Daten")
-    report_lines.append("- **Resmetirom** ist neu zugelassen (2024), daher noch keine CMS-Daten")
+    report_lines.append("## Issues & Recommendations\n")
+    report_lines.append("### Known Limitations")
+    report_lines.append("- **Pipeline drugs** (cagrilintide, danuglipron, insulin icodec, orforglipron, pemvidutide, retatrutide, survodutide) have no market or safety data, as expected, because they are not yet approved")
+    report_lines.append("- **Gliclazide** is not approved in the US, so there is no FAERS/CMS data")
+    report_lines.append("- **Vildagliptin** is not approved in the US (EU only), so there is no FAERS/CMS data")
+    report_lines.append("- **Rosiglitazone** was withdrawn from the market, so there is no recent CMS data")
+    report_lines.append("- **Bexagliflozin** was approved recently (2023), so CMS data is limited")
+    report_lines.append("- **Resmetirom** was approved recently (2024), so there is no CMS data yet")
     report_lines.append("")
-    report_lines.append("### Empfehlungen für Dashboard-Integration")
-    report_lines.append("1. **Neuer Tab: Market Data** — UK/US Spending-Trends, Cost-per-Unit Vergleich, Beneficiary-Trends")
-    report_lines.append("2. **Neuer Tab: Safety Profile** — AE Heatmap, Serious/Non-Serious Ratio, Quarterly Trends")
-    report_lines.append("3. **Drug Deep Dive erweitern** — Market + Safety Daten pro Drug hinzufügen")
-    report_lines.append("4. **ML Feature Engineering** — Missing Data als Signal nutzen (kein Marktdata = Pipeline-Drug)")
+    report_lines.append("### Recommendations for Dashboard Integration")
+    report_lines.append("1. **New tab: Market Data** — UK/US spending trends, cost-per-unit comparison, beneficiary trends")
+    report_lines.append("2. **New tab: Safety Profile** — AE heatmap, serious/non-serious ratio, quarterly trends")
+    report_lines.append("3. **Extend Drug Deep Dive** — add market and safety data per drug")
+    report_lines.append("4. **ML feature engineering** — use missing data as a signal (no market data = pipeline drug)")
     report_lines.append("")
 
     # Write report

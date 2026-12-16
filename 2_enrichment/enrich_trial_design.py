@@ -1,5 +1,5 @@
 """
-Phase 1 Nachtrag 2: Trial Design Fields Enrichment
+Phase 1 supplement 2: Trial Design Fields Enrichment
 Loads missing trial design columns from ClinicalTrials.gov v2 API
 and updates the trials table in Azure SQL.
 
@@ -401,7 +401,7 @@ def step4_validate(cursor):
 
 def main():
     log("=" * 60)
-    log("PHASE 1 NACHTRAG 2: Trial Design Fields Enrichment")
+    log("PHASE 1 SUPPLEMENT 2: Trial Design Fields Enrichment")
     log(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     log("=" * 60)
 

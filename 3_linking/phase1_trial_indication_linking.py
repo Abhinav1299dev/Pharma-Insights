@@ -1,6 +1,6 @@
 """
-Phase 1 Completion - Aufgabe 1: Trial → Indication Linking
-Synonym-basiertes Matching von raw_conditions zu indications.
+Phase 1 completion - Task 1: Trial -> Indication Linking
+Synonym-based matching of raw_conditions to indications.
 """
 import pyodbc
 import json
@@ -157,7 +157,7 @@ def match_condition_to_indications(condition_text):
 
 def main():
     print("=" * 70)
-    print("AUFGABE 1: Trial -> Indication Linking")
+    print("TASK 1: Trial -> Indication Linking")
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 

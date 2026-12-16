@@ -1,5 +1,5 @@
 """
-Phase 1 Completion - Aufgabe 3: Company Resolution
+Phase 1 completion - Task 3: Company Resolution
 Normalize sponsor names, create companies, link trials.
 """
 import pyodbc
@@ -148,7 +148,7 @@ def resolve_canonical_name(sponsor_name, variant_to_canonical, normalization=COM
 
 def main():
     print("=" * 70)
-    print("AUFGABE 3: Company Resolution")
+    print("TASK 3: Company Resolution")
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 
