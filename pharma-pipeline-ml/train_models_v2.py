@@ -45,7 +45,7 @@ from config import DB_CONN_STR, MLFLOW_TRACKING_DIR, LOG_DIR, ARTIFACT_DIR, RAND
 warnings.filterwarnings("ignore", category=UserWarning)
 
 # ===================================================================
-# CONSTANTS
+# Constants
 # ===================================================================
 FEATURE_VERSION = "v2.0"
 MODEL_VERSION = "v2.0"
@@ -54,7 +54,7 @@ MLFLOW_EXPERIMENT = "pharma_pipeline_training_v2"
 N_SPLITS = 5
 
 # ===================================================================
-# LOGGING & MLFLOW
+# Logging and MLflow
 # ===================================================================
 os.makedirs(LOG_DIR, exist_ok=True)
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
@@ -79,7 +79,7 @@ mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
 
 # ===================================================================
-# DB HELPERS
+# DB helpers
 # ===================================================================
 def connect_db():
     for attempt in range(5):
@@ -131,7 +131,7 @@ def batch_insert(conn, table, df, columns):
 
 
 # ===================================================================
-# METRICS
+# Metrics
 # ===================================================================
 def compute_all_metrics(y_true, y_pred_proba, threshold=0.5):
     y_pred_binary = (y_pred_proba >= threshold).astype(int)
@@ -164,7 +164,7 @@ def compute_all_metrics(y_true, y_pred_proba, threshold=0.5):
 
 
 # ===================================================================
-# PLOT HELPERS
+# Plot helpers
 # ===================================================================
 def save_roc_comparison(y_true, predictions_dict, filepath):
     fig, ax = plt.subplots(figsize=(8, 6))
@@ -220,7 +220,7 @@ def save_feature_importance_csv(model, feature_names, filepath):
 
 
 # ===================================================================
-# STEP 1: LOAD DATA
+# Step 1: load data
 # ===================================================================
 def load_data(conn):
     logger.info("=" * 60)
@@ -244,7 +244,7 @@ def load_data(conn):
 
 
 # ===================================================================
-# STEP 2: PREPARE FEATURES
+# Step 2: prepare features
 # ===================================================================
 def prepare_features(df):
     logger.info("=" * 60)
@@ -282,7 +282,7 @@ def prepare_features(df):
 
 
 # ===================================================================
-# STEP 3: DRUG-LEVEL TEMPORAL SPLITS
+# Step 3: drug-level temporal splits
 # ===================================================================
 def create_drug_temporal_splits(df, n_splits=N_SPLITS):
     """
@@ -340,7 +340,7 @@ def create_drug_temporal_splits(df, n_splits=N_SPLITS):
 
 
 # ===================================================================
-# STEP 4-8: TRAINING PER PHASE TRANSITION
+# Steps 4-8: training per phase transition
 # ===================================================================
 def train_phase_transition(phase_key, label, df_phase, X_all, splits, conn):
     """
@@ -422,9 +422,7 @@ def train_phase_transition(phase_key, label, df_phase, X_all, splits, conn):
             "model_selection": "cv_auc_mean",
         })
 
-        # ============================================================
-        # PHASE A: Cross-Validation (all splits, all model types)
-        # ============================================================
+        # Phase A: cross-validation (all splits, all model types)
         cv_results = {"baseline": [], "xgb_a": [], "xgb_b": [], "meta": []}
 
         for split_i, (tr_idx, te_idx) in enumerate(phase_splits):
@@ -479,9 +477,7 @@ def train_phase_transition(phase_key, label, df_phase, X_all, splits, conn):
 
         results["cv_results"] = cv_results
 
-        # ============================================================
-        # PHASE B: Model Selection via CV-AUC (the key change)
-        # ============================================================
+        # Phase B: model selection via CV-AUC (the key change)
         logger.info("  --- Cross-Validation Results (mean +/- std) ---")
         cv_summary = {}
         for model_name in ["baseline", "xgb_a", "xgb_b", "meta"]:
@@ -605,7 +601,7 @@ def train_phase_transition(phase_key, label, df_phase, X_all, splits, conn):
 
 
 # ===================================================================
-# STEP 9: PREDICTIONS FOR ALL TRIALS
+# Step 9: predictions for all trials
 # ===================================================================
 def _predict_with_selected_model(result, X_phase):
     """Generate predictions using the CV-selected best model."""
@@ -687,7 +683,7 @@ def generate_predictions(df, X_all, all_results, imputer, feat_cols):
 
 
 # ===================================================================
-# STEP 10: WRITE PREDICTIONS TO DB
+# Step 10: write predictions to DB
 # ===================================================================
 def write_predictions_to_db(conn, pred_df):
     logger.info("=" * 60)
@@ -723,7 +719,7 @@ def write_predictions_to_db(conn, pred_df):
 
 
 # ===================================================================
-# STEP 11: WRITE FEATURE IMPORTANCE TO DB
+# Step 11: write feature importance to DB
 # ===================================================================
 def write_feature_importance_to_db(conn, all_results):
     logger.info("=" * 60)
@@ -778,7 +774,7 @@ def write_feature_importance_to_db(conn, all_results):
 
 
 # ===================================================================
-# STEP 12: WRITE MODEL METADATA TO DB
+# Step 12: write model metadata to DB
 # ===================================================================
 def write_model_metadata(conn, all_results):
     logger.info("=" * 60)
@@ -843,7 +839,7 @@ def write_model_metadata(conn, all_results):
 
 
 # ===================================================================
-# STEP 13: GENERATE REPORT
+# Step 13: generate report
 # ===================================================================
 def generate_report(all_results, pred_df):
     logger.info("=" * 60)
@@ -1014,7 +1010,7 @@ def generate_report(all_results, pred_df):
 
 
 # ===================================================================
-# MAIN
+# Main
 # ===================================================================
 def main():
     total_start = time.time()

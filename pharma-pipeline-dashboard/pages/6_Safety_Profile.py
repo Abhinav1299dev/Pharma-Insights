@@ -15,7 +15,7 @@ from utils.queries import (
 )
 from utils.charts import _layout, MOA_COLORS, PRIMARY, SECONDARY, HEATMAP_COLORS, DANGER
 
-st.set_page_config(page_title="Safety Profile | Pharma Pipeline", page_icon="🛡️", layout="wide")
+st.set_page_config(page_title="Safety Profile | Pharma Pipeline", layout="wide")
 
 st.markdown("""<style>
     .block-container {padding-top: 1rem; padding-bottom: 0rem; max-width: 1400px;}
@@ -27,20 +27,20 @@ st.markdown("""<style>
 
 # Sidebar
 with st.sidebar:
-    st.markdown("### 🔬 Pharma Pipeline Intelligence")
+    st.markdown("### Pharma Pipeline Intelligence")
     st.divider()
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
     st.divider()
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
 
-st.markdown("# 🛡️ Safety Profile")
+st.markdown("# Safety Profile")
 st.markdown("FDA FAERS adverse-event analysis: heatmaps, trends, class-level signals, and drug comparisons.")
 
 # KPIs
@@ -58,7 +58,7 @@ st.divider()
 
 # Sub-tabs
 tab_heatmap, tab_trends, tab_class, tab_compare = st.tabs([
-    "AE Heatmap 🔥", "Temporal Trends 📈", "Class Signals 🏷️", "Drug Comparator ⚖️"
+    "AE Heatmap", "Temporal Trends", "Class Signals", "Drug Comparator"
 ])
 
 # -- AE Heatmap --

@@ -28,7 +28,7 @@ from config import (
 )
 
 # ═══════════════════════════════════════════════════════════
-# LOGGING SETUP
+# Logging setup
 # ═══════════════════════════════════════════════════════════
 os.makedirs(LOG_DIR, exist_ok=True)
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
@@ -45,14 +45,14 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # ═══════════════════════════════════════════════════════════
-# MLFLOW SETUP
+# MLflow setup
 # ═══════════════════════════════════════════════════════════
 mlflow.set_tracking_uri(f"file:///{os.path.abspath(MLFLOW_TRACKING_DIR).replace(os.sep, '/')}")
 mlflow.set_experiment(MLFLOW_EXPERIMENT_FEATURES)
 
 
 # ═══════════════════════════════════════════════════════════
-# DB HELPERS
+# DB helpers
 # ═══════════════════════════════════════════════════════════
 def connect_db():
     for attempt in range(5):
@@ -130,7 +130,7 @@ def parse_age_years(age_str):
 
 
 # ═══════════════════════════════════════════════════════════
-# CREATE TABLES
+# Create tables
 # ═══════════════════════════════════════════════════════════
 def create_tables(conn):
     logger.info("=" * 60)
@@ -220,7 +220,7 @@ def create_tables(conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# LOAD BASE DATA
+# Load base data
 # ═══════════════════════════════════════════════════════════
 def load_base_data(conn):
     logger.info("=" * 60)
@@ -281,7 +281,7 @@ def load_base_data(conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# FEATURE CATEGORIES
+# Feature categories
 # ═══════════════════════════════════════════════════════════
 
 def compute_trial_design(df):
@@ -904,7 +904,7 @@ def compute_drug_indication_agg(df, data, conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# REPORTS & VALIDATION
+# Reports and validation
 # ═══════════════════════════════════════════════════════════
 
 def generate_quality_report(df, completeness, n_drug_ind):
@@ -1028,7 +1028,7 @@ def run_validation(df):
 
 
 # ═══════════════════════════════════════════════════════════
-# MAIN
+# Main
 # ═══════════════════════════════════════════════════════════
 
 def main():

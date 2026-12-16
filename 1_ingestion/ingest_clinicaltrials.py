@@ -73,8 +73,8 @@ def build_seed_trials(records=150, seed=42):
 
 
 def seed_clinical_pipeline_data(engine=None, data_lake_dir=None):
-    print("🚀 Initializing Pharma Insights Data Pipeline Engine...")
-    print("📦 Reading foundational core drug definitions...")
+    print("Initializing Pharma Insights Data Pipeline Engine...")
+    print("Reading foundational core drug definitions...")
 
     df = build_seed_trials()
 
@@ -85,14 +85,14 @@ def seed_clinical_pipeline_data(engine=None, data_lake_dir=None):
     data_lake_dir.mkdir(parents=True, exist_ok=True)
     out_path = data_lake_dir / "clinical_trials_raw.parquet"
     df.to_parquet(out_path, index=False)
-    print(f"📦 Columnar cache layer saved cleanly to: {out_path}")
+    print(f"Columnar cache layer saved cleanly to: {out_path}")
 
     # 2. Push structural database transaction straight to PostgreSQL
     if engine is None:
         engine = get_db_engine()
     df[CLINICAL_TRIALS_COLUMNS].to_sql("clinical_trials", engine, if_exists="append", index=False)
     df[TRIAL_COLUMNS].to_sql("trials", engine, if_exists="append", index=False)
-    print("✅ Successfully ingested data vectors into local Postgres tables: clinical_trials and trials")
+    print("Successfully ingested data vectors into local Postgres tables: clinical_trials and trials")
 
 if __name__ == "__main__":
     seed_clinical_pipeline_data()

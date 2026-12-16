@@ -10,7 +10,6 @@ import streamlit as st
 # ─────────────────────────────────────────────
 st.set_page_config(
     page_title="Pharma Pipeline Intelligence",
-    page_icon="🔬",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -78,22 +77,22 @@ st.markdown("""
 # Sidebar
 # ─────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### 🔬 Pharma Pipeline Intelligence")
+    st.markdown("### Pharma Pipeline Intelligence")
     st.markdown("**Diabetes & Obesity**")
     st.markdown("Competitive Landscape Dashboard")
     st.divider()
     st.markdown("#### Navigation")
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
-    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions", icon="🤖")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
+    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions")
     st.divider()
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
     st.divider()
     st.markdown(
         "<div style='color: #94a3b8; font-size: 0.75rem;'>"
@@ -106,7 +105,7 @@ with st.sidebar:
 # ─────────────────────────────────────────────
 # Main Content
 # ─────────────────────────────────────────────
-st.markdown("# 🔬 Pharma Pipeline Intelligence")
+st.markdown("# Pharma Pipeline Intelligence")
 st.markdown("### Diabetes & Obesity Competitive Landscape Dashboard")
 st.markdown("")
 
@@ -145,7 +144,7 @@ with col1:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">📊 Pipeline Overview</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Pipeline Overview</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             All 43 drugs with filterable table, phase distribution, and approval status.
         </p>
@@ -156,7 +155,7 @@ with col2:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">🗺️ Competitive Landscape</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Competitive Landscape</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             MoA x Indication heatmap, trend analysis, hot & cold zones.
         </p>
@@ -167,7 +166,7 @@ with col3:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">📈 Trial Analytics</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Trial Analytics</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             Status monitoring, trial starts over time, termination analysis.
         </p>
@@ -178,7 +177,7 @@ with col4:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #dc2626 0%, #f43f5e 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">💊 Drug Deep Dive</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Drug Deep Dive</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             Deep analysis per drug: trials, approvals, competitive positioning.
         </p>
@@ -194,7 +193,7 @@ with col1:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">💰 Market Intelligence</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Market Intelligence</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             UK prescriptions, US Medicare spending, cross-market comparison.
         </p>
@@ -205,7 +204,7 @@ with col2:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #b45309 0%, #f59e0b 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">🛡️ Safety Profile</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Safety Profile</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             FDA FAERS adverse events, class signals, drug-to-drug comparison.
         </p>
@@ -216,7 +215,7 @@ with col3:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">📋 Patent & LOE</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">Patent & LOE</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             Orange/Purple Book patents, LOE timeline, exclusivity calendar.
         </p>
@@ -227,7 +226,7 @@ with col4:
     st.markdown("""
     <div style="background: linear-gradient(135deg, #9d174d 0%, #ec4899 100%);
                 color: white; padding: 20px; border-radius: 12px; height: 160px;">
-        <h4 style="color: white !important; margin-bottom: 8px;">🤖 ML Predictions</h4>
+        <h4 style="color: white !important; margin-bottom: 8px;">ML Predictions</h4>
         <p style="font-size: 0.85rem; opacity: 0.9;">
             Phase transition PoS, XGBoost feature importance, drug ranking.
         </p>

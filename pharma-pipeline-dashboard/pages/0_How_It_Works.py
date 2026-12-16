@@ -8,7 +8,6 @@ import streamlit as st
 
 st.set_page_config(
     page_title="How It Works | Pharma Pipeline Intelligence",
-    page_icon="📖",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -136,20 +135,20 @@ st.markdown("""
 # Sidebar — consistent with dashboard but teal-tinted
 # ═══════════════════════════════════════════════════════════════
 with st.sidebar:
-    st.markdown("### 📖 Project Documentation")
+    st.markdown("### Project Documentation")
     st.markdown("**Pharma Pipeline Intelligence**")
     st.divider()
     st.markdown("#### Navigation")
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
-    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions", icon="🤖")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
+    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions")
     st.divider()
     st.markdown(
         "<div style='color: #5eead4; font-size: 0.75rem;'>"
@@ -165,7 +164,7 @@ with st.sidebar:
 st.markdown('<span class="doc-badge">Documentation</span>', unsafe_allow_html=True)
 st.markdown("""
 <div class="how-header">
-    <h1>📖 How It Works</h1>
+    <h1>How It Works</h1>
     <p>Architecture, data engineering, and methodology behind the Pharma Pipeline Intelligence platform</p>
 </div>
 """, unsafe_allow_html=True)
@@ -175,12 +174,12 @@ st.markdown("""
 # Section Navigation — tabs in main content area
 # ═══════════════════════════════════════════════════════════════
 SECTIONS = [
-    "🏗️ Architecture Overview",
-    "🗄️ Data Engineering",
-    "📊 Dashboard & Visualization",
-    "🔗 External Data Sources",
-    "🤖 ML Predictions",
-    "🧠 Key Design Decisions",
+    "Architecture Overview",
+    "Data Engineering",
+    "Dashboard & Visualization",
+    "External Data Sources",
+    "ML Predictions",
+    "Key Design Decisions",
 ]
 
 selected = st.radio(
@@ -201,7 +200,6 @@ SECTION_DATA = {
 
     # ----------------------------------------------------------
     "data_engineering": {
-        "icon": "🗄️",
         "title": "Data Engineering",
         "what_it_does": """
 Ingests, normalizes, and links clinical trial data from the **ClinicalTrials.gov API v2** into a structured **Azure SQL** database.
@@ -260,7 +258,6 @@ The pipeline handles:
 
     # ----------------------------------------------------------
     "dashboard": {
-        "icon": "📊",
         "title": "Dashboard & Visualization",
         "what_it_does": """
 A **4-tab Streamlit dashboard** with interactive Plotly charts providing competitive intelligence on the Diabetes & Obesity drug pipeline.
@@ -318,7 +315,6 @@ The 4 tabs deliver:
 
     # ----------------------------------------------------------
     "external_data": {
-        "icon": "🔗",
         "title": "External Data Sources",
         "what_it_does": """
 Validated **3 external APIs** for market and safety data enrichment, tested against 5 representative drugs across different MoA classes.
@@ -374,7 +370,6 @@ The sources provide:
 
     # ----------------------------------------------------------
     "ml_predictions": {
-        "icon": "🤖",
         "title": "ML Predictions",
         "what_it_does": """
 Predicts the **Probability of Success (PoS)** for clinical trial phase transitions using XGBoost ensemble models trained on historical ClinicalTrials.gov data.
@@ -433,7 +428,6 @@ The pipeline covers:
 
     # ----------------------------------------------------------
     "decisions": {
-        "icon": "🧠",
         "title": "Key Design Decisions",
         "what_it_does": """
 Documents the strategic choices made during development and the reasoning behind each decision.
@@ -506,7 +500,7 @@ def render_section(key):
 
     # --- Section 2: Domain Intelligence ---
     st.markdown(
-        '<div class="section-head">🧠 Domain Intelligence Built In</div>',
+        '<div class="section-head">Domain Intelligence Built In</div>',
         unsafe_allow_html=True,
     )
     for item in data["intelligence"]:
@@ -517,7 +511,7 @@ def render_section(key):
 
     # --- Section 3: Key Metrics ---
     st.markdown(
-        '<div class="section-head">📏 Key Metrics &amp; Outputs</div>',
+        '<div class="section-head">Key Metrics &amp; Outputs</div>',
         unsafe_allow_html=True,
     )
     table = "| Metric | Value | Context |\n"
@@ -528,7 +522,7 @@ def render_section(key):
 
     # --- Section 4: Challenges Solved ---
     st.markdown(
-        '<div class="section-head">🔧 Technical Challenges Solved</div>',
+        '<div class="section-head">Technical Challenges Solved</div>',
         unsafe_allow_html=True,
     )
     for title, desc in data["challenges"]:
@@ -539,7 +533,7 @@ def render_section(key):
 
     # --- Section 5: PoC vs. Production ---
     st.markdown(
-        '<div class="section-head">🔬 Proof of Concept vs. Production Grade</div>',
+        '<div class="section-head">Proof of Concept vs. Production Grade</div>',
         unsafe_allow_html=True,
     )
     st.markdown(
@@ -555,7 +549,7 @@ def render_section(key):
 
     # --- Section 6: Scale Cards ---
     st.markdown(
-        '<div class="section-head">📊 Numbers at a Glance</div>',
+        '<div class="section-head">Numbers at a Glance</div>',
         unsafe_allow_html=True,
     )
     cols = st.columns(3)

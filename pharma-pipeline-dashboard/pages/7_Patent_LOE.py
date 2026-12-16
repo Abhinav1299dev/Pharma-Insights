@@ -14,7 +14,7 @@ from utils.queries import (
 )
 from utils.charts import _layout, MOA_COLORS, PRIMARY, SECONDARY, SUCCESS, WARNING, DANGER
 
-st.set_page_config(page_title="Patent & LOE | Pharma Pipeline", page_icon="📋", layout="wide")
+st.set_page_config(page_title="Patent & LOE | Pharma Pipeline", layout="wide")
 
 st.markdown("""<style>
     .block-container {padding-top: 1rem; padding-bottom: 0rem; max-width: 1400px;}
@@ -26,20 +26,20 @@ st.markdown("""<style>
 
 # Sidebar
 with st.sidebar:
-    st.markdown("### 🔬 Pharma Pipeline Intelligence")
+    st.markdown("### Pharma Pipeline Intelligence")
     st.divider()
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
     st.divider()
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
 
-st.markdown("# 📋 Patent & Loss of Exclusivity")
+st.markdown("# Patent & Loss of Exclusivity")
 st.markdown("Orange Book / Purple Book patent landscape, LOE calendar, and exclusivity analysis.")
 
 # KPIs
@@ -58,7 +58,7 @@ st.divider()
 
 # Sub-tabs
 tab_timeline, tab_calendar, tab_patents, tab_excl = st.tabs([
-    "LOE Timeline 📅", "LOE Calendar 📋", "Patent Analysis 🔬", "Exclusivity Codes 🏷️"
+    "LOE Timeline", "LOE Calendar", "Patent Analysis", "Exclusivity Codes"
 ])
 
 # -- LOE Timeline (Gantt-style) --
@@ -162,7 +162,7 @@ with tab_calendar:
         st.info("No LOE data available.")
     else:
         st.markdown("### LOE Calendar")
-        st.markdown("Color coding: 🔴 Imminent (<2y) | 🟠 Medium (2-5y) | 🟢 Protected (>5y) | ⚪ Past LOE")
+        st.markdown("Color coding: red = imminent (<2y), amber = medium (2-5y), green = protected (>5y), gray = past LOE")
 
         # Build display table
         display = loe_data.copy()

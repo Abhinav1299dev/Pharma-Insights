@@ -31,7 +31,7 @@ FEATURE_VERSION = "v2.0"
 MLFLOW_EXPERIMENT = "pharma_pipeline_features_v2"
 
 # ===================================================================
-# LOGGING
+# Logging
 # ===================================================================
 os.makedirs(LOG_DIR, exist_ok=True)
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
@@ -55,7 +55,7 @@ mlflow.set_experiment(MLFLOW_EXPERIMENT)
 
 
 # ===================================================================
-# DB HELPERS
+# DB helpers
 # ===================================================================
 def connect_db():
     for attempt in range(5):
@@ -107,7 +107,7 @@ def batch_insert(conn, table, df, columns):
 
 
 # ===================================================================
-# STEP 1: LOAD DATA
+# Step 1: load data
 # ===================================================================
 def load_data(conn):
     logger.info("=" * 60)
@@ -164,7 +164,7 @@ def load_data(conn):
 
 
 # ===================================================================
-# STEP 2: TARGET VARIABLE (Leak-Free)
+# Step 2: target variable (leak-free)
 # ===================================================================
 def compute_target_v2(df, approvals):
     logger.info("=" * 60)
@@ -261,7 +261,7 @@ def compute_target_v2(df, approvals):
 
 
 # ===================================================================
-# STEP 3: TRIAL DESIGN FEATURES (Safe)
+# Step 3: trial design features (safe)
 # ===================================================================
 def compute_trial_design_features(df):
     logger.info("=" * 60)
@@ -351,7 +351,7 @@ def compute_trial_design_features(df):
 
 
 # ===================================================================
-# STEP 4: SPONSOR FEATURES (Point-in-Time)
+# Step 4: sponsor features (point-in-time)
 # ===================================================================
 def compute_sponsor_features_pit(df):
     logger.info("=" * 60)
@@ -404,7 +404,7 @@ def compute_sponsor_features_pit(df):
 
 
 # ===================================================================
-# STEP 5: DRUG HISTORY FEATURES (Strict Point-in-Time)
+# Step 5: drug history features (strict point-in-time)
 # ===================================================================
 def compute_drug_features_pit(df, approvals):
     logger.info("=" * 60)
@@ -483,7 +483,7 @@ def compute_drug_features_pit(df, approvals):
 
 
 # ===================================================================
-# STEP 6: INDICATION FEATURES (from raw_conditions, Safe)
+# Step 6: indication features (from raw_conditions, safe)
 # ===================================================================
 def compute_indication_features(df):
     logger.info("=" * 60)
@@ -517,7 +517,7 @@ def compute_indication_features(df):
 
 
 # ===================================================================
-# STEP 7: COMPETITIVE LANDSCAPE (Point-in-Time)
+# Step 7: competitive landscape (point-in-time)
 # ===================================================================
 def compute_landscape_features_pit(df):
     logger.info("=" * 60)
@@ -581,7 +581,7 @@ def compute_landscape_features_pit(df):
 
 
 # ===================================================================
-# STEP 8: TEXT-BASED FEATURES (Safe)
+# Step 8: text-based features (safe)
 # ===================================================================
 def compute_text_features(df):
     logger.info("=" * 60)
@@ -618,7 +618,7 @@ def compute_text_features(df):
 
 
 # ===================================================================
-# STEP 9: ENROLLMENT RELATIVE (Point-in-Time)
+# Step 9: relative enrollment (point-in-time)
 # ===================================================================
 def compute_enrollment_relative_pit(df):
     logger.info("=" * 60)
@@ -640,7 +640,7 @@ def compute_enrollment_relative_pit(df):
 
 
 # ===================================================================
-# STEP 10: AUTOMATED LEAKAGE DETECTION (MANDATORY)
+# Step 10: automated leakage detection (mandatory)
 # ===================================================================
 def validate_no_leakage(df, feature_cols):
     logger.info("=" * 60)
@@ -702,7 +702,7 @@ def validate_no_leakage(df, feature_cols):
 
 
 # ===================================================================
-# STEP 11: CREATE TABLE & INSERT
+# Step 11: create table and insert
 # ===================================================================
 def create_and_insert(conn, df, feature_cols):
     logger.info("=" * 60)
@@ -756,7 +756,7 @@ def create_and_insert(conn, df, feature_cols):
 
 
 # ===================================================================
-# MAIN
+# Main
 # ===================================================================
 def main():
     total_start = time.time()

@@ -56,7 +56,7 @@ from config import (
 warnings.filterwarnings("ignore", category=UserWarning)
 
 # ═══════════════════════════════════════════════════════════
-# LOGGING & MLFLOW SETUP
+# Logging and MLflow setup
 # ═══════════════════════════════════════════════════════════
 os.makedirs(LOG_DIR, exist_ok=True)
 os.makedirs(ARTIFACT_DIR, exist_ok=True)
@@ -78,7 +78,7 @@ mlflow.set_experiment(MLFLOW_EXPERIMENT_TRAINING)
 
 
 # ═══════════════════════════════════════════════════════════
-# DB HELPERS
+# DB helpers
 # ═══════════════════════════════════════════════════════════
 def connect_db():
     for attempt in range(5):
@@ -134,7 +134,7 @@ def batch_insert(conn, table, df, columns):
 
 
 # ═══════════════════════════════════════════════════════════
-# METRICS
+# Metrics
 # ═══════════════════════════════════════════════════════════
 def compute_all_metrics(y_true, y_pred_proba, threshold=0.5):
     """Compute all evaluation metrics. Returns dict for MLflow logging."""
@@ -177,7 +177,7 @@ def compute_all_metrics(y_true, y_pred_proba, threshold=0.5):
 
 
 # ═══════════════════════════════════════════════════════════
-# PLOT HELPERS
+# Plot helpers
 # ═══════════════════════════════════════════════════════════
 def save_roc_comparison(y_true, predictions_dict, filepath):
     """Save ROC curve comparison plot."""
@@ -261,7 +261,7 @@ def save_shap_importance_csv(shap_values, feature_names, filepath):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 1: LOAD DATA
+# Step 1: load data
 # ═══════════════════════════════════════════════════════════
 def load_data(conn):
     logger.info("=" * 60)
@@ -300,7 +300,7 @@ def load_data(conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 2: PREPARE FEATURES
+# Step 2: prepare features
 # ═══════════════════════════════════════════════════════════
 def prepare_features(df):
     logger.info("=" * 60)
@@ -371,7 +371,7 @@ def prepare_features(df):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 3: SPLIT BY PHASE TRANSITION
+# Step 3: split by phase transition
 # ═══════════════════════════════════════════════════════════
 def split_by_phase(df, X, y, start_dates):
     logger.info("=" * 60)
@@ -420,7 +420,7 @@ def split_by_phase(df, X, y, start_dates):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 4: TEMPORAL SPLITS
+# Step 4: temporal splits
 # ═══════════════════════════════════════════════════════════
 def make_temporal_split(X, y, dates, cutoff_date):
     """Split into train/test based on temporal cutoff."""
@@ -463,7 +463,7 @@ def make_cv_splits(X, y, dates, cv_splits):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 5-9: TRAINING PIPELINE (per phase-transition)
+# Steps 5-9: training pipeline (per phase transition)
 # ═══════════════════════════════════════════════════════════
 def train_phase_transition(phase_key, dataset, conn):
     """Train all models for one phase-transition. Returns results dict."""
@@ -778,7 +778,7 @@ def train_phase_transition(phase_key, dataset, conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 10: CREATE DB TABLES
+# Step 10: create DB tables
 # ═══════════════════════════════════════════════════════════
 def create_result_tables(conn):
     logger.info("=" * 60)
@@ -866,7 +866,7 @@ def create_result_tables(conn):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 11: WRITE RESULTS TO DB
+# Step 11: write results to DB
 # ═══════════════════════════════════════════════════════════
 def write_results_to_db(conn, all_results, df_source):
     logger.info("=" * 60)
@@ -932,7 +932,7 @@ def write_results_to_db(conn, all_results, df_source):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 12: SAVE MODELS (JOBLIB)
+# Step 12: save models (joblib)
 # ═══════════════════════════════════════════════════════════
 def save_models_joblib(all_results, feature_columns, imputer):
     logger.info("=" * 60)
@@ -954,7 +954,7 @@ def save_models_joblib(all_results, feature_columns, imputer):
 
 
 # ═══════════════════════════════════════════════════════════
-# STEP 13: EVALUATION REPORT
+# Step 13: evaluation report
 # ═══════════════════════════════════════════════════════════
 def generate_evaluation_report(all_results):
     logger.info("=" * 60)
@@ -1024,7 +1024,7 @@ def generate_evaluation_report(all_results):
 
 
 # ═══════════════════════════════════════════════════════════
-# MAIN
+# Main
 # ═══════════════════════════════════════════════════════════
 def main():
     total_start = time.time()

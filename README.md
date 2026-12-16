@@ -18,7 +18,7 @@ Track focused clinical vectors across targeted therapeutic classes, compute oper
 Commercial pharmaceutical intelligence engines often cost thousands of dollars per year and deliver rigid, static reporting. This project demonstrates that high-performance clinical business intelligence can be built locally using open-source Python tooling, a relational warehouse, and a modern dashboard layer.
 
 **What it delivers:**
-- Comprehensive tracking of trial status, sponsor activity, enrollment patterns, and clinical progression.
+- Trial status, sponsor activity, enrollment and phase-progression views for diabetes and obesity programs, built from ClinicalTrials.gov records.
 - Dynamic data orchestration pipelines that convert raw records into local Parquet-backed analytics assets.
 - Live operational KPI monitoring directly from a local PostgreSQL database layer.
 - A browser-based dashboard for exploring competitive, safety, pricing, and patent-related signals.

@@ -129,7 +129,7 @@ def build_metadata():
 
 
 def build_local_tables():
-    print("🛠️  Deploying analytical relational tables to local Postgres schema...")
+    print("Deploying analytical relational tables to local Postgres schema...")
     engine = get_db_engine()
 
     # Drop any legacy tables first so FK types are rebuilt consistently.
@@ -143,7 +143,7 @@ def build_local_tables():
         conn.exec_driver_sql("DROP TABLE IF EXISTS public.drugs CASCADE")
 
     build_metadata().create_all(engine)
-    print("✅ Local database layer tables instantiated flawlessly inside 'pharma_insights_db'!")
+    print("Local database tables created in 'pharma_insights_db'.")
 
 if __name__ == "__main__":
     build_local_tables()

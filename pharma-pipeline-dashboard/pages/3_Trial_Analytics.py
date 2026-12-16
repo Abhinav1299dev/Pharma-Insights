@@ -30,7 +30,6 @@ from utils.charts import (
 # ─────────────────────────────────────────────
 st.set_page_config(
     page_title="Trial Analytics | Pharma Pipeline Intelligence",
-    page_icon="📈",
     layout="wide",
 )
 
@@ -60,23 +59,23 @@ st.markdown("""
 # Sidebar
 # ─────────────────────────────────────────────
 with st.sidebar:
-    st.markdown("### 🔬 Pharma Pipeline Intelligence")
+    st.markdown("### Pharma Pipeline Intelligence")
     st.divider()
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
     st.divider()
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
 
 # ─────────────────────────────────────────────
 # Header
 # ─────────────────────────────────────────────
-st.markdown("# 📈 Trial Analytics")
+st.markdown("# Trial Analytics")
 st.markdown("Status monitoring, trial activity trends, termination analysis, and stale trial detection.")
 st.markdown("")
 
@@ -248,7 +247,7 @@ st.divider()
 # ─────────────────────────────────────────────
 # Stale Trials Monitor
 # ─────────────────────────────────────────────
-st.markdown("### ⚠️ Stale Trials Monitor")
+st.markdown("### Stale Trials Monitor")
 st.markdown(
     "Trials with `last_update > 12 months` AND `completion_date` in the past. "
     "These may require follow-up or status clarification."

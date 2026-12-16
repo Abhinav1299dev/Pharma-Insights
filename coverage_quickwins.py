@@ -11,7 +11,7 @@ from collections import Counter
 from db_config import CONN_STR
 
 # ============================================================
-# QUICK-WIN 1: Additional Synonyms
+# Quick win 1: additional synonyms
 # ============================================================
 
 ADDITIONAL_SYNONYMS = {
@@ -77,7 +77,7 @@ ADDITIONAL_SYNONYMS = {
 }
 
 # ============================================================
-# QUICK-WIN 2: Heuristics for generic Diabetes
+# Quick win 2: heuristics for generic diabetes
 # ============================================================
 
 GENERIC_DIABETES_CONDITIONS = [
@@ -147,9 +147,7 @@ def main():
     cursor.execute("SELECT indication_id, name FROM indications WHERE name != 'Diabetes & Metabolism'")
     indication_map = {row[1]: row[0] for row in cursor.fetchall()}
 
-    # ============================================================
-    # QUICK-WIN 1: Additional Synonyms
-    # ============================================================
+    # Quick win 1: additional synonyms
     print(f"\n{'='*70}")
     print("QUICK-WIN 1: Additional Synonyms")
     print(f"{'='*70}")
@@ -207,9 +205,7 @@ def main():
     for ind, count in qw1_by_indication.most_common():
         print(f"    {ind:40s} +{count:>4,}")
 
-    # ============================================================
-    # QUICK-WIN 2: Heuristic for generic Diabetes
-    # ============================================================
+    # Quick win 2: heuristic for generic diabetes
     print(f"\n{'='*70}")
     print("QUICK-WIN 2: Heuristic for Generic Diabetes")
     print(f"{'='*70}")
@@ -335,9 +331,7 @@ def main():
     print(f"  Ambiguous (not assigned): {qw2_ambiguous:,}")
     print(f"\n  Breakdown: T2DM +{qw2_t2dm:,}, T1DM +{qw2_t1dm:,}")
 
-    # ============================================================
-    # FINAL REPORT
-    # ============================================================
+    # Final report
     print(f"\n{'='*70}")
     print("FINAL COVERAGE REPORT")
     print(f"{'='*70}")

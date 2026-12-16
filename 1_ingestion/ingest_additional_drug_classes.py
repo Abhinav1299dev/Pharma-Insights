@@ -124,9 +124,7 @@ def main():
     approvals_before = cursor.fetchone()[0]
     print(f"\nBefore: {drugs_before} drugs, {links_before} drug-trial links, {approvals_before} approvals")
 
-    # =========================================================
-    # STEP 1: Load drugs from ChEMBL
-    # =========================================================
+    # Step 1: load drugs from ChEMBL
     print(f"\n{'='*70}")
     print(f"STEP 1: Loading {len(NEW_DRUGS)} new drugs from ChEMBL")
     print(f"{'='*70}")
@@ -181,9 +179,7 @@ def main():
 
     print(f"\nDrugs added: {drugs_added}, skipped: {drugs_skipped}")
 
-    # =========================================================
-    # STEP 2: Drug-Trial Linking
-    # =========================================================
+    # Step 2: drug-trial linking
     print(f"\n{'='*70}")
     print("STEP 2: Drug-Trial Linking")
     print(f"{'='*70}")
@@ -241,9 +237,7 @@ def main():
     for drug, count in sorted(links_by_drug.items(), key=lambda x: x[1], reverse=True):
         print(f"  {drug:20s} {count:>5,} trials")
 
-    # =========================================================
-    # STEP 3: openFDA Approvals
-    # =========================================================
+    # Step 3: openFDA approvals
     print(f"\n{'='*70}")
     print("STEP 3: openFDA Approvals")
     print(f"{'='*70}")
@@ -308,9 +302,7 @@ def main():
         else:
             print("No approval records")
 
-    # =========================================================
-    # FINAL REPORT
-    # =========================================================
+    # Final report
     print(f"\n{'='*70}")
     print("SUPPLEMENT REPORT")
     print(f"{'='*70}")

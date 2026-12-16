@@ -14,7 +14,6 @@ from utils.charts import _layout, PRIMARY, PRIMARY_LIGHT, SECONDARY, SUCCESS, WA
 
 st.set_page_config(
     page_title="ML Predictions | Pharma Pipeline Intelligence",
-    page_icon="🤖",
     layout="wide",
 )
 
@@ -55,23 +54,23 @@ st.markdown("""
 
 
 # ═══════════════════════════════════════════════════════════
-# SIDEBAR
+# Sidebar
 # ═══════════════════════════════════════════════════════════
 with st.sidebar:
-    st.markdown("### 🤖 ML Predictions")
+    st.markdown("### ML Predictions")
     st.markdown("**Phase Transition PoS**")
     st.divider()
     st.markdown("#### Navigation")
-    st.page_link("app.py", label="Home", icon="🏠")
-    st.page_link("pages/0_How_It_Works.py", label="How It Works", icon="📖")
-    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview", icon="📊")
-    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape", icon="🗺️")
-    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics", icon="📈")
-    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive", icon="💊")
-    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence", icon="💰")
-    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile", icon="🛡️")
-    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE", icon="📋")
-    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions", icon="🤖")
+    st.page_link("app.py", label="Home")
+    st.page_link("pages/0_How_It_Works.py", label="How It Works")
+    st.page_link("pages/1_Pipeline_Overview.py", label="Pipeline Overview")
+    st.page_link("pages/2_Competitive_Landscape.py", label="Competitive Landscape")
+    st.page_link("pages/3_Trial_Analytics.py", label="Trial Analytics")
+    st.page_link("pages/4_Drug_Deep_Dive.py", label="Drug Deep Dive")
+    st.page_link("pages/5_Market_Intelligence.py", label="Market Intelligence")
+    st.page_link("pages/6_Safety_Profile.py", label="Safety Profile")
+    st.page_link("pages/7_Patent_LOE.py", label="Patent & LOE")
+    st.page_link("pages/8_ML_Predictions.py", label="ML Predictions")
     st.divider()
     st.markdown("""
     <div style="font-size: 0.75rem; color: #94a3b8;">
@@ -83,7 +82,7 @@ with st.sidebar:
 
 
 # ═══════════════════════════════════════════════════════════
-# DATA LOADING (v2 schema)
+# Data loading (v2 schema)
 # ═══════════════════════════════════════════════════════════
 
 @st.cache_data(ttl=1800)
@@ -130,7 +129,7 @@ pred_df = load_predictions()
 
 
 # ═══════════════════════════════════════════════════════════
-# EMPTY STATE
+# Empty state
 # ═══════════════════════════════════════════════════════════
 if models_df.empty:
     st.warning("No ML models found. Please run `train_models_v2.py` first.")
@@ -145,9 +144,9 @@ if models_df.empty:
 
 
 # ═══════════════════════════════════════════════════════════
-# HEADER
+# Header
 # ═══════════════════════════════════════════════════════════
-st.title("🤖 ML Predictions – Phase Transition Probability")
+st.title("ML Predictions – Phase Transition Probability")
 st.markdown(
     "XGBoost v2 predictions for clinical trial phase transitions. "
     "CV-based model selection with Drug-Level Temporal GroupKFold splits."
@@ -167,7 +166,7 @@ def fmt_transition(t):
 
 
 # ═══════════════════════════════════════════════════════════
-# KPI HEADER — Selected models summary
+# KPI header — selected models summary
 # ═══════════════════════════════════════════════════════════
 selected_models = models_df[models_df["is_selected"] == 1].copy()
 n_predictions = len(pred_df) if not pred_df.empty else 0
@@ -187,13 +186,13 @@ st.divider()
 
 
 # ═══════════════════════════════════════════════════════════
-# TABS
+# Tabs
 # ═══════════════════════════════════════════════════════════
 tab_perf, tab_feat, tab_drugs, tab_details = st.tabs([
-    "📊 Model Performance",
-    "🔍 Feature Importance",
-    "💊 Drug PoS Ranking",
-    "🎯 Details & Benchmarks",
+    "Model Performance",
+    "Feature Importance",
+    "Drug PoS Ranking",
+    "Details & Benchmarks",
 ])
 
 
