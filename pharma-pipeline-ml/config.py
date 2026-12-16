@@ -52,8 +52,8 @@ NEXT_PHASE = {
 
 # MoA Generation mapping
 MOA_GENERATION = {
-    "Sulfonylharnstoff": 1, "Thiazolidinedione (PPAR-gamma)": 1, "Meglitinid": 1,
-    "Alpha-Glucosidase-Inhibitor": 1, "Bile Acid Sequestrant": 1, "Dopamin-Agonist (D2)": 1,
+    "Sulfonylurea": 1, "Thiazolidinedione (PPAR-gamma)": 1, "Meglitinide": 1,
+    "Alpha-Glucosidase Inhibitor": 1, "Bile Acid Sequestrant": 1, "Dopamine Agonist (D2)": 1,
     "DPP-4 Inhibitor": 2, "SGLT2 Inhibitor": 2, "GLP-1 Receptor Agonist": 2,
     "Insulin (Basal)": 2, "Insulin (Rapid-acting)": 2, "Insulin (Ultra-long-acting)": 2,
     "Insulin (Weekly)": 2, "Biguanide": 2, "SGLT1/SGLT2 Inhibitor": 2,

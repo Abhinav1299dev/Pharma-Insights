@@ -1,5 +1,5 @@
 """
-Phase 1 Nachtrag: Fehlende Wirkstoffklassen nachladen
+Phase 1 supplement: load missing drug classes
 ChEMBL Drug Master + Trial Linking + openFDA Approvals
 """
 import requests
@@ -17,25 +17,25 @@ OPENFDA_BASE = "https://api.fda.gov/drug/drugsfda.json"
 
 # New drugs to load
 NEW_DRUGS = [
-    # Sulfonylharnstoffe
-    {"inn": "glimepiride",   "moa_class": "Sulfonylharnstoff",           "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["amaryl"]},
-    {"inn": "glipizide",     "moa_class": "Sulfonylharnstoff",           "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["glucotrol"]},
-    {"inn": "glyburide",     "moa_class": "Sulfonylharnstoff",           "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["diabeta","micronase","glynase"],
+    # Sulfonylureas
+    {"inn": "glimepiride",   "moa_class": "Sulfonylurea",                "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["amaryl"]},
+    {"inn": "glipizide",     "moa_class": "Sulfonylurea",                "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["glucotrol"]},
+    {"inn": "glyburide",     "moa_class": "Sulfonylurea",                "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["diabeta","micronase","glynase"],
      "aliases": ["glibenclamide"]},
-    {"inn": "gliclazide",    "moa_class": "Sulfonylharnstoff",           "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["diamicron"]},
-    # Alpha-Glucosidase-Inhibitoren
-    {"inn": "acarbose",      "moa_class": "Alpha-Glucosidase-Inhibitor", "modality": "small_molecule", "targets": ["GAA"],  "brands": ["precose","glucobay"]},
-    {"inn": "miglitol",      "moa_class": "Alpha-Glucosidase-Inhibitor", "modality": "small_molecule", "targets": ["GAA"],  "brands": ["glyset"]},
+    {"inn": "gliclazide",    "moa_class": "Sulfonylurea",                "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["diamicron"]},
+    # Alpha-glucosidase inhibitors
+    {"inn": "acarbose",      "moa_class": "Alpha-Glucosidase Inhibitor", "modality": "small_molecule", "targets": ["GAA"],  "brands": ["precose","glucobay"]},
+    {"inn": "miglitol",      "moa_class": "Alpha-Glucosidase Inhibitor", "modality": "small_molecule", "targets": ["GAA"],  "brands": ["glyset"]},
     # Meglitinide
-    {"inn": "repaglinide",   "moa_class": "Meglitinid",                  "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["prandin"]},
-    {"inn": "nateglinide",   "moa_class": "Meglitinid",                  "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["starlix"]},
-    # Amylin-Analog
+    {"inn": "repaglinide",   "moa_class": "Meglitinide",                 "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["prandin"]},
+    {"inn": "nateglinide",   "moa_class": "Meglitinide",                 "modality": "small_molecule", "targets": ["ABCC8","KCNJ11"], "brands": ["starlix"]},
+    # Amylin analogue
     {"inn": "pramlintide",   "moa_class": "Amylin Analogue",             "modality": "peptide",        "targets": ["CALCR","RAMP1","RAMP2","RAMP3"], "brands": ["symlin"]},
-    # Dopamin-Agonist
-    {"inn": "bromocriptine", "moa_class": "Dopamin-Agonist (D2)",        "modality": "small_molecule", "targets": ["DRD2"], "brands": ["cycloset","parlodel"]},
+    # Dopamine agonist
+    {"inn": "bromocriptine", "moa_class": "Dopamine Agonist (D2)",       "modality": "small_molecule", "targets": ["DRD2"], "brands": ["cycloset","parlodel"]},
     # Bile Acid Sequestrant
     {"inn": "colesevelam",   "moa_class": "Bile Acid Sequestrant",       "modality": "small_molecule", "targets": ["Bile acids"], "brands": ["welchol"]},
-    # SGLT2 fehlend
+    # Missing SGLT2 inhibitor
     {"inn": "bexagliflozin", "moa_class": "SGLT2 Inhibitor",             "modality": "small_molecule", "targets": ["SLC5A2"], "brands": ["brenzavvy"]},
 ]
 
@@ -104,7 +104,7 @@ def fetch_fda_approvals(drug_inn):
 
 def main():
     print("=" * 70)
-    print("PHASE 1 NACHTRAG: Fehlende Wirkstoffklassen")
+    print("PHASE 1 SUPPLEMENT: Missing drug classes")
     print(f"Started: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print("=" * 70)
 
@@ -312,7 +312,7 @@ def main():
     # FINAL REPORT
     # =========================================================
     print(f"\n{'='*70}")
-    print("NACHTRAG REPORT")
+    print("SUPPLEMENT REPORT")
     print(f"{'='*70}")
 
     cursor.execute("SELECT COUNT(*) FROM drugs")
@@ -322,14 +322,14 @@ def main():
     cursor.execute("SELECT COUNT(*) FROM approvals")
     approvals_after = cursor.fetchone()[0]
 
-    print(f"\n{'Metrik':<35s} {'Vorher':>8s} {'Nachher':>8s} {'Diff':>8s}")
+    print(f"\n{'Metric':<35s} {'Before':>8s} {'After':>8s} {'Diff':>8s}")
     print("-" * 65)
     print(f"{'Drugs':<35s} {drugs_before:>8,} {drugs_after:>8,} {drugs_after-drugs_before:>+8,}")
     print(f"{'Drug-Trial Links':<35s} {links_before:>8,} {links_after:>8,} {links_after-links_before:>+8,}")
     print(f"{'FDA Approval Records':<35s} {approvals_before:>8,} {approvals_after:>8,} {approvals_after-approvals_before:>+8,}")
 
-    print(f"\nDrugs mit FDA-Approvals (neu): {drugs_with_fda}")
-    print(f"Neue Approval Records: {new_approvals}")
+    print(f"\nDrugs with FDA approvals (new): {drugs_with_fda}")
+    print(f"New approval records: {new_approvals}")
 
     # Updated top 15 drugs by trial count
     print(f"\nUpdated Top 15 Drugs by Trial Count:")
