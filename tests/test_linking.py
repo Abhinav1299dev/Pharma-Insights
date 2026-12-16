@@ -39,6 +39,19 @@ def test_classify_company(name, canonical, expected):
     assert companies.classify_company(name, canonical) == expected
 
 
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("St. Francis Hospital", "academic"),        # "nci" inside "Francis"
+        ("Nihon University", "academic"),            # "nih" inside "Nihon"
+        ("NCI Cancer Therapy Evaluation Program", "government"),
+        ("National Institutes of Health Clinical Center (CC)", "government"),
+    ],
+)
+def test_classify_company_matches_acronyms_as_whole_words(name, expected):
+    assert companies.classify_company(name) == expected
+
+
 def test_build_variant_lookup_is_lowercased_and_complete():
     lookup = companies.build_variant_lookup()
 
@@ -77,6 +90,19 @@ def test_resolve_canonical_name(sponsor, expected):
     ],
 )
 def test_match_condition_to_indications(condition, expected):
+    assert trial_links.match_condition_to_indications(condition) == expected
+
+
+@pytest.mark.parametrize(
+    "condition, expected",
+    [
+        ("Non-alcoholic steatohepatitis with fibrosis", ["NASH / MASH"]),
+        ("Nonalcoholic Steatohepatitis (NASH) in adults", ["NASH / MASH"]),
+        ("Non-alcoholic fatty liver disease in obesity", ["Obesity", "Non-alcoholic Fatty Liver Disease"]),
+        ("Alcoholic Steatohepatitis", []),
+    ],
+)
+def test_non_alcoholic_wording_is_not_excluded(condition, expected):
     assert trial_links.match_condition_to_indications(condition) == expected
 
 

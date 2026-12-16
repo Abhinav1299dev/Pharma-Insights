@@ -4,6 +4,7 @@ Synonym-based matching of raw_conditions to indications.
 """
 import pyodbc
 import json
+import re
 from datetime import datetime
 from collections import Counter
 
@@ -122,6 +123,16 @@ INDICATION_SYNONYMS = {
 }
 
 
+def _has_exclusion(exclude, condition_lower):
+    """True if the exclusion phrase occurs and is not negated by a "non" prefix.
+
+    "Alcoholic Steatohepatitis" must not exclude "Non-alcoholic steatohepatitis",
+    "Nonalcoholic ..." or "Non alcoholic ...".
+    """
+    pattern = r"(?<!non)(?<!non-)(?<!non )" + re.escape(exclude.lower())
+    return re.search(pattern, condition_lower) is not None
+
+
 def match_condition_to_indications(condition_text):
     """Match a single condition string to our indications. Returns list of indication names."""
     matches = []
@@ -142,7 +153,7 @@ def match_condition_to_indications(condition_text):
                 if pattern.lower() in condition_lower:
                     excluded = False
                     for exclude in rules.get("excludes", []):
-                        if exclude.lower() in condition_lower:
+                        if _has_exclusion(exclude, condition_lower):
                             excluded = True
                             break
                     if not excluded:

@@ -82,6 +82,22 @@ GOVERNMENT_PATTERNS = [
     "national health", "national cancer",
 ]
 
+# Acronyms must match whole words, so "nci" does not fire on "St. Francis" and
+# "nih" does not fire on "Nihon". Other patterns only need to start a word, so
+# "national institute" still matches "National Institutes of Health". Patterns
+# with explicit spaces (" va ") keep plain substring matching.
+GOVERNMENT_ACRONYMS = {"nih", "niddk", "nhlbi", "nci", "cdc"}
+
+
+def _pattern_regex(term, whole_word=False):
+    if term != term.strip():
+        return re.compile(re.escape(term))
+    return re.compile(r"\b" + re.escape(term) + (r"\b" if whole_word else ""))
+
+
+GOVERNMENT_REGEXES = [_pattern_regex(p, p in GOVERNMENT_ACRONYMS) for p in GOVERNMENT_PATTERNS]
+ACADEMIC_REGEXES = [_pattern_regex(p) for p in ACADEMIC_PATTERNS]
+
 SUFFIX_PATTERNS = [
     r",?\s*(Inc\.?|Ltd\.?|LLC|Corp\.?|Corporation|A/S|GmbH|S\.A\.|AG|Co\.)$",
     r",?\s*(Pharmaceuticals?|Pharmaceutical)$",
@@ -104,12 +120,10 @@ def classify_company(name, canonical_name=None):
         return "big_pharma"
 
     name_lower = name.lower()
-    for pattern in GOVERNMENT_PATTERNS:
-        if pattern in name_lower:
-            return "government"
-    for pattern in ACADEMIC_PATTERNS:
-        if pattern in name_lower:
-            return "academic"
+    if any(regex.search(name_lower) for regex in GOVERNMENT_REGEXES):
+        return "government"
+    if any(regex.search(name_lower) for regex in ACADEMIC_REGEXES):
+        return "academic"
     return "biotech"
 
 
